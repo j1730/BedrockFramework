@@ -30,25 +30,26 @@ namespace Bedrock.Framework.Protocols
             switch (_state)
             {
                 case State.StartLine:
-                    if (!sequenceReader.TryReadTo(out ReadOnlySpan<byte> version, (byte)' '))
+                    if (!sequenceReader.TryReadTo(out ReadOnlySequence<byte> _, (byte)' '))
                     {
                         return false;
                     }
 
-                    if (!sequenceReader.TryReadTo(out ReadOnlySpan<byte> statusCodeText, (byte)' '))
+                    if (!sequenceReader.TryReadTo(out ReadOnlySequence<byte> statusCodeText, (byte)' '))
                     {
                         return false;
                     }
 
-                    if (!sequenceReader.TryReadTo(out ReadOnlySpan<byte> statusText, NewLine))
+                    if (!sequenceReader.TryReadTo(out ReadOnlySequence<byte> statusText, NewLine))
                     {
                         return false;
                     }
 
-                    Utf8Parser.TryParse(statusCodeText, out int statusCode, out _);
+                    ReadOnlySpan<byte> statusCodeBytes = statusCodeText.IsSingleSegment ? statusCodeText.FirstSpan : statusCodeText.ToArray();
+                    Utf8Parser.TryParse(statusCodeBytes, out int statusCode, out _);
 
                     _httpResponseMessage.StatusCode = (HttpStatusCode)statusCode;
-                    var reasonPhrase = Encoding.ASCII.GetString(statusText);
+                    var reasonPhrase = Http1RequestMessageReader.DecodeAscii(statusText);
                     _httpResponseMessage.ReasonPhrase = reasonPhrase;
                     _httpResponseMessage.Version = new Version(1, 1); // TODO: Check
 

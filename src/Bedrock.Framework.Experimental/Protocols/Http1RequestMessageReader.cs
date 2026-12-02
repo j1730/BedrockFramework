@@ -27,27 +27,26 @@ namespace Bedrock.Framework.Protocols
             switch (_state)
             {
                 case State.StartLine:
-                    if (!sequenceReader.TryReadTo(out ReadOnlySpan<byte> method, (byte)' '))
+                    if (!sequenceReader.TryReadTo(out ReadOnlySequence<byte> method, (byte)' '))
                     {
                         return false;
                     }
 
-                    if (!sequenceReader.TryReadTo(out ReadOnlySpan<byte> path, (byte)' '))
+                    if (!sequenceReader.TryReadTo(out ReadOnlySequence<byte> path, (byte)' '))
                     {
                         return false;
                     }
 
-                    if (!sequenceReader.TryReadTo(out ReadOnlySpan<byte> version, NewLine))
+                    if (!sequenceReader.TryReadTo(out ReadOnlySequence<byte> _, NewLine))
                     {
                         return false;
                     }
 
-                    _httpRequestMessage.Method = new HttpMethod(Encoding.ASCII.GetString(method));
+                    _httpRequestMessage.Method = new HttpMethod(DecodeAscii(method));
                     // HTTP/1 request-target can be relative (origin-form) or absolute
                     // (absolute-form), for example when using a proxy.
-                    _httpRequestMessage.RequestUri = new Uri(Encoding.ASCII.GetString(path), UriKind.RelativeOrAbsolute);
+                    _httpRequestMessage.RequestUri = new Uri(DecodeAscii(path), UriKind.RelativeOrAbsolute);
                     _httpRequestMessage.Version = new Version(1, 1);
-                    // Version = Encoding.ASCII.GetString(version.IsSingleSegment ? version.FirstSpan : version.ToArray());
 
                     _state = State.Headers;
 
@@ -105,6 +104,13 @@ namespace Bedrock.Framework.Protocols
                 var remaining = headerReader.Sequence.Slice(headerReader.Position);
                 headerValue = remaining.IsSingleSegment ? remaining.FirstSpan : remaining.ToArray();
             }
+        }
+
+        internal static string DecodeAscii(in ReadOnlySequence<byte> value)
+        {
+            return value.IsSingleSegment
+                ? Encoding.ASCII.GetString(value.FirstSpan)
+                : Encoding.ASCII.GetString(value.ToArray());
         }
 
         private enum State
