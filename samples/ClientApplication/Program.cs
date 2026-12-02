@@ -380,18 +380,31 @@ static async Task CustomProtocol()
 
     await using var connection = await client.ConnectAsync(new IPEndPoint(IPAddress.Loopback, 5005));
     Console.WriteLine($"Connected to {connection.RemoteEndPoint}");
+    Console.WriteLine("Enter text to echo, 'c' to abort the connection, or send EOF to exit.");
 
     var protocol = new LengthPrefixedProtocol();
-    var reader = connection.CreateReader();
-    var writer = connection.CreateWriter();
+    await using var reader = connection.CreateReader();
+    await using var writer = connection.CreateWriter();
 
     while (true)
     {
         var line = Console.ReadLine();
+
+        if (line is null)
+        {
+            break;
+        }
+
+        if (string.Equals(line, "c", StringComparison.OrdinalIgnoreCase))
+        {
+            connection.Abort();
+            break;
+        }
+
         await writer.WriteAsync(protocol, new Message(Encoding.UTF8.GetBytes(line)));
         var result = await reader.ReadAsync(protocol);
 
-        if (result.IsCompleted)
+        if (result.IsCompleted || result.IsCanceled)
         {
             break;
         }
