@@ -1,9 +1,10 @@
 # 上游 Issue / Pull Request 全量盘点
 
-盘点日期：2026-12-02
+内容盘点基线：2026-12-02
+清单复核日期：2026-12-03
 上游仓库：[davidfowl/BedrockFramework](https://github.com/davidfowl/BedrockFramework)
 本地仓库：`j1730/BedrockFramework`，分支 `main`
-清单基数：2026-12-02 通过 GitHub API 获取到 46 个 open issues、18 个 open pull requests。Issue 正文和 PR 元数据已逐项读取；表格记录逐项判定、代码处理状态和合并建议。评论串及大型 PR 并非全部逐条/逐行审完，未验证的地方明确标出。
+清单基数：2026-12-02 通过 GitHub API 获取到 46 个 open issues、18 个 open pull requests；2026-12-03 重新获取编号集合，数量和编号均无变化。Issue 正文和 PR 元数据按 12-02 基线逐项读取；表格记录逐项判定、代码处理状态和合并建议。评论串及大型 PR 并非全部逐条/逐行审完，未验证的地方明确标出。
 
 ## 处理状态索引
 
@@ -41,7 +42,7 @@
 
 ## 46 个开放 Issue
 
-以下按 2026-12-02 GitHub API 返回的开放 Issue 清单逐项判断。状态说明聚焦“是否需要修改 BedrockFramework、是否可解决、当前处理结果”；使用咨询、功能提案和应用层需求不会误标为代码缺陷。
+以下按 2026-12-02 GitHub API 返回、并于 2026-12-03 确认编号集合未变化的开放 Issue 清单逐项判断。状态说明聚焦“是否需要修改 BedrockFramework、是否可解决、当前处理结果”；使用咨询、功能提案和应用层需求不会误标为代码缺陷。
 
 | Issue | 类型 / 是否需要改框架代码 | 可解决性与处理状态 |
 | --- | --- | --- |
@@ -93,7 +94,7 @@
 | [#19](https://github.com/davidfowl/BedrockFramework/issues/19) 统一 client/server socket transport | 历史架构优化提案，不是当前功能错误。 | 当前共用 socket sender/receiver 但 factory/listener 分离；是否统一需 benchmark，暂不重构。 |
 ## 18 个开放 Pull Request
 
-以 2026-12-02 GitHub API 的 open PR 列表为准。#176 已关闭，作为历史参考保留在处理索引；新增的 #177 已纳入本表。这里逐项给出是否可直接合并及需要的修改。
+以 2026-12-02 GitHub API 的 open PR 列表为基线；2026-12-03 复核时数量和编号集合未变化。#176 已关闭，作为历史参考保留在处理索引；#177 纳入本表。这里逐项给出是否可直接合并及需要的修改。
 
 | PR | 审查结论 / 合并建议 | 本地处理 |
 | --- | --- | --- |
