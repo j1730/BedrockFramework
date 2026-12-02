@@ -3,128 +3,122 @@
 盘点日期：2026-12-02
 上游仓库：[davidfowl/BedrockFramework](https://github.com/davidfowl/BedrockFramework)
 本地仓库：`j1730/BedrockFramework`，分支 `main`
-清单基数：上游页面显示 46 个 open issues、18 个 open pull requests。GitHub 列表/API 在本次环境中有部分页面无法读取；以下区分“正文/讨论已读”和“仅清单标题筛查”，不把标题筛查说成完整技术审查。条目状态可能在盘点后变化。
+清单基数：2026-12-02 通过 GitHub API 获取到 46 个 open issues、18 个 open pull requests。Issue 正文和 PR 元数据已逐项读取；表格记录逐项判定、代码处理状态和合并建议。评论串及大型 PR 并非全部逐条/逐行审完，未验证的地方明确标出。
 
-## 处理状态索引：已处理的 Issue 和 PR
+## 处理状态索引
 
-| 参考 | 处理 | 说明 |
-| --- | --- | --- |
-| [Issue #173](https://github.com/davidfowl/BedrockFramework/issues/173) | 部分修复 | 示例长度前缀协议拒绝负长度及超过上限的长度；默认上限 1 MiB。提交 `0f37a9e`。 |
-| [PR #176](https://github.com/davidfowl/BedrockFramework/pull/176) | 移植部分修复，未合并 PR | 为 `MemoryEndPoint` 补 ordinal 相等语义，并将取消令牌传给 Socket connect；未拆分 transports 包。提交 `b45faf0`。 |
-| [PR #160](https://github.com/davidfowl/BedrockFramework/pull/160) | 部分修复，未合并 PR | 已释放的 `ProtocolWriter` 写入时抛出 `ObjectDisposedException`。提交 `92d059e`。 |
-| [PR #154](https://github.com/davidfowl/BedrockFramework/pull/154) | 参考并适配，未合并原 PR | HTTP/1 reader 接受 relative/absolute request-target；采用 `UriKind.RelativeOrAbsolute`，未照搬首字符判断。提交 `4cf03f1`。 |
-| [PR #166](https://github.com/davidfowl/BedrockFramework/pull/166) | 移植单行修复，未合并原 PR | ProtocolReader 仅在缓存非空时调用 message parser。提交 `aa89f0b`。 |
-| [PR #102](https://github.com/davidfowl/BedrockFramework/pull/102) | 参考并移植锁修复，未合并原 PR | Memcached 命令在完成 key 编码/请求构造后获取 Semaphore，避免构造异常遗留锁。提交 `79ccc61`。 |
+### 已处理的 Issue
 
-Issue #173 为部分处理；其余改动来自对应 PR 的参考或部分移植。以上代码改动均独立提交，提交信息注明对应来源。没有直接合并任何上游 PR，也没有在上游仓库关闭、评论或推送改动。其余已审查但未采纳的条目不代表已处理。
+| Issue | 处理状态 | 本地改动 | 提交 |
+| --- | --- | --- | --- |
+| [#173](https://github.com/davidfowl/BedrockFramework/issues/173) | **部分处理** | 示例长度前缀协议拒绝负长度及超过配置上限的长度；默认上限 1 MiB。没有实现任意坏流自动重同步。 | 0f37a9e |
+
+### 已处理或参考的 PR
+
+| PR | 处理状态 | 本地改动 | 提交 |
+| --- | --- | --- | --- |
+| [#102](https://github.com/davidfowl/BedrockFramework/pull/102) | **参考并移植局部修复；未合并原 PR** | Memcached 命令完成 key 编码/请求构造后才获取 Semaphore，避免构造异常遗留锁。 | 79ccc61 |
+| [#126](https://github.com/davidfowl/BedrockFramework/pull/126) | **移植；未合并原 PR** | 客户端示例退出时释放本地创建的 LoggerFactory。 | 4cc3b2e |
+| [#128](https://github.com/davidfowl/BedrockFramework/pull/128) | **移植；未合并原 PR** | 客户端示例显示 RemoteEndPoint，而非本地临时端口。 | d213741 |
+| [#154](https://github.com/davidfowl/BedrockFramework/pull/154) | **参考并适配；未合并原 PR** | HTTP/1 reader 接受 relative/absolute request-target；采用 RelativeOrAbsolute，不照搬首字符判断。 | 4cf03f1 |
+| [#160](https://github.com/davidfowl/BedrockFramework/pull/160) | **部分移植；未合并原 PR** | 已释放的 ProtocolWriter 写入时抛出 ObjectDisposedException。 | 92d059e |
+| [#166](https://github.com/davidfowl/BedrockFramework/pull/166) | **移植单行修复；未合并原 PR** | ProtocolReader 仅在缓存非空时调用 message parser。 | aa89f0b |
+| [#176](https://github.com/davidfowl/BedrockFramework/pull/176) | **历史 PR 已关闭；移植局部修复** | MemoryEndPoint 相等比较及 Socket connect cancellation token；没有拆分 transports 包。 | b45faf0 |
+
+以上代码改动均各自独立提交，提交信息注明来源。没有直接合并任何上游 PR，也没有在上游关闭、评论或推送改动。
 
 ## 46 个开放 Issue
 
-证据标记：**正文已读**表示本次读取了 GitHub 正文/可见讨论并检查相关代码；**标题筛查**表示只拿到列表/索引元数据，技术结论仍需重新读取原 issue 后确认。
+以下按 2026-12-02 GitHub API 返回的开放 Issue 清单逐项判断。状态说明聚焦“是否需要修改 BedrockFramework、是否可解决、当前处理结果”；使用咨询、功能提案和应用层需求不会误标为代码缺陷。
 
-| Issue | 标题 / 当前判断 | 证据 |
+| Issue | 类型 / 是否需要改框架代码 | 可解决性与处理状态 |
 | --- | --- | --- |
-| [#173](https://github.com/davidfowl/BedrockFramework/issues/173) | LengthPrefixedProtocol 非协议消息；已做有限防护。长度前缀无同步字节时不能通用自动重同步。 | 正文已读；已处理 |
-| [#172](https://github.com/davidfowl/BedrockFramework/issues/172) | 独立 transports 包；关联 #176。需要包边界及 API 迁移决策。 | 正文已读；关联 PR 已查看 |
-| [#170](https://github.com/davidfowl/BedrockFramework/issues/170) | HTTP/1 同连接并发请求导致 Pipe 并发读；单纯加锁无法解决响应体交错，需客户端请求队列/复用设计。 | 正文已读 |
-| [#167](https://github.com/davidfowl/BedrockFramework/issues/167) | HubProtocol 缺少 invocationBinder 用法；需核对具体 SignalR 版本/API 及示例。 | 标题筛查 |
-| [#162](https://github.com/davidfowl/BedrockFramework/issues/162) | DuplexPipeStream/Adapter 可访问性；当前实现为内部基础设施。是否公开涉及 API 承诺。 | 标题筛查；代码符号已核对 |
-| [#161](https://github.com/davidfowl/BedrockFramework/issues/161) | MIDI realtime 消息可插入其他消息；解析器可能需协议级状态机/多消息输出契约。 | 正文已读 |
-| [#156](https://github.com/davidfowl/BedrockFramework/issues/156) | SSL cipher suite 不匹配；描述倾向于应用端 TLS 配置兼容问题，需用户环境复现。 | 正文已读 |
-| [#155](https://github.com/davidfowl/BedrockFramework/issues/155) | 测试时创建 user/role；看起来是身份/测试应用需求，需正文确认与本库关联。 | 标题筛查 |
-| [#150](https://github.com/davidfowl/BedrockFramework/issues/150) | Disposable issues；需正文和复现细节。 | 标题筛查 |
-| [#147](https://github.com/davidfowl/BedrockFramework/issues/147) | Server Start/Stop 重启异常；本地 Server 持有一次性 timer 且绑定列表会累积，重启生命周期值得专项复现。 | 标题筛查；代码结构已核对 |
-| [#138](https://github.com/davidfowl/BedrockFramework/issues/138) | WebSocket payload >125 字节关闭；帧写入器已有扩展长度字段实现，但 issue 的 `ClientWebSocket` 复现尚未验证。 | 正文已读；未复现 |
-| [#132](https://github.com/davidfowl/BedrockFramework/issues/132) | Variable-length length-prefixed protocol；仓库已有长度前缀样例，但需比对其编码格式是否满足该需求。 | 标题筛查 |
-| [#127](https://github.com/davidfowl/BedrockFramework/issues/127) | 如何主动断开连接；可用 `ConnectionContext.Abort`/Dispose；优雅关闭需由协议定义。 | 正文已读 |
-| [#113](https://github.com/davidfowl/BedrockFramework/issues/113) | Hardened stateless cookies；属于应用层安全/身份功能，和通用传输核心边界不清。 | 正文部分可读 |
-| [#110](https://github.com/davidfowl/BedrockFramework/issues/110) | 重连逻辑应放哪层；倾向客户端/协议策略，不宜由通用 Socket transport 隐式重连。 | 正文已读 |
-| [#109](https://github.com/davidfowl/BedrockFramework/issues/109) | 与其他连接通信；需正文确认是否询问示例中的连接注册/广播模式。 | 标题筛查 |
-| [#105](https://github.com/davidfowl/BedrockFramework/issues/105) | 项目状态/未来方向咨询，不是可直接提交的缺陷修复。 | 正文已读 |
-| [#104](https://github.com/davidfowl/BedrockFramework/issues/104) | TLS RFC6066 max_fragment_length 支持；当前基于 SslStream，需确认平台 API 能否暴露该协商扩展。 | 正文已读 |
-| [#97](https://github.com/davidfowl/BedrockFramework/issues/97) | 缺少 System.IO.Pipelines 引用；当前项目已显式引用 Pipelines 包/ASP.NET Core framework reference，旧环境问题很可能已解决。 | 正文已读；项目文件已核对 |
-| [#95](https://github.com/davidfowl/BedrockFramework/issues/95) | StartTLS；现有 TLS middleware 在连接建立时握手，不支持协议内升级；需设计安全升级 API。 | 正文已读 |
-| [#94](https://github.com/davidfowl/BedrockFramework/issues/94) | NATS/公开 transport 组件；Socket transport 当前已公开，协议本身属于示例/上层实现。 | 正文已读 |
-| [#93](https://github.com/davidfowl/BedrockFramework/issues/93) | 文章/链接分享，无待修复代码事项。 | 正文已读 |
-| [#92](https://github.com/davidfowl/BedrockFramework/issues/92) | 大量客户端断开时异常及性能；服务端已有若干 socket reset/abort 抑制，但原始负载下未复现/测量。 | 正文已读；代码部分核对 |
-| [#91](https://github.com/davidfowl/BedrockFramework/issues/91) | TCP 粘包/拆包；由消息协议 framing 处理，仓库提供 `IMessageReader` 和长度前缀样例。 | 正文已读 |
-| [#89](https://github.com/davidfowl/BedrockFramework/issues/89) | 旧 issue；本次仅获得清单标题，需后续访问正文确认。 | 标题筛查 |
-| [#88](https://github.com/davidfowl/BedrockFramework/issues/88) | QUIC support；当前未发现 QUIC transport，需评估目标框架及 QUIC API 生命周期。 | 标题筛查；代码搜索 |
-| [#86](https://github.com/davidfowl/BedrockFramework/issues/86) | SerialPort transport；当前无串口 transport，需确认受众和抽象适配方式。 | 标题筛查；代码搜索 |
-| [#85](https://github.com/davidfowl/BedrockFramework/issues/85) | custom protocol 收发字节统计；可从连接/日志 middleware 做观测，但没有确认对应 API 需求细节。 | 标题筛查 |
-| [#83](https://github.com/davidfowl/BedrockFramework/issues/83) | UDP transport；维护者讨论指出现有 `ConnectionContext` 是 stream 语义，UDP 需要面向 datagram 的独立抽象。 | 正文/讨论已读 |
-| [#79](https://github.com/davidfowl/BedrockFramework/issues/79) | BR Client `PipeCompletion.ThrowLatchedException`；需结合 #128/#126 及客户端异常语义继续核实。 | 标题筛查 |
-| [#77](https://github.com/davidfowl/BedrockFramework/issues/77) | TechEmpower Bedrock HTTP entry；基准登记/维护事项，不是核心库缺陷。 | 标题筛查 |
-| [#69](https://github.com/davidfowl/BedrockFramework/issues/69) | `IMessageReader<T>` 增加 `SequenceReader<byte>` overload；当前正式接口仅接收 `ReadOnlySequence<byte>`，可作为 API/性能提案评估。 | 标题筛查；接口已核对 |
-| [#67](https://github.com/davidfowl/BedrockFramework/issues/67) | Http1 Reader 问题；当前 HTTP/1 reader 已存在，但无正文无法确认具体缺陷是否仍在。 | 标题筛查 |
-| [#62](https://github.com/davidfowl/BedrockFramework/issues/62) | ConnectAsync 出现未观察到的任务异常；需查看原始异常栈并核对现行连接生命周期。 | 标题筛查 |
-| [#61](https://github.com/davidfowl/BedrockFramework/issues/61) | 启用 Nullable Reference Types；当前项目 nullable 设置待核（不据标题认定未启用）。 | 标题筛查 |
-| [#60](https://github.com/davidfowl/BedrockFramework/issues/60) | 客户端连接配置（NoDelay/超时）；当前连接取消令牌已转发，可由调用方取消控制超时；NoDelay 尚无明显配置选项。 | 正文已读；代码已核对 |
-| [#58](https://github.com/davidfowl/BedrockFramework/issues/58) | 客户端连接配置；同 #60，需确认具体参数范围，避免重复实现。 | 正文已读 |
-| [#49](https://github.com/davidfowl/BedrockFramework/issues/49) | OpenSSL TLS；当前 TLS 基于 .NET `SslStream`，独立 OpenSSL 后端属于平台/架构扩展。 | 标题筛查 |
-| [#44](https://github.com/davidfowl/BedrockFramework/issues/44) | HTTP/2 方向；仓库有 Experimental HTTP/2 实现，状态和互操作性尚需逐项验证。 | 标题筛查；代码搜索 |
-| [#42](https://github.com/davidfowl/BedrockFramework/issues/42) | HTTP/1.x IMessageReader/Writer；Experimental 目录已有 HTTP/1 reader/writer，可能已部分实现。 | 标题筛查；代码搜索 |
-| [#41](https://github.com/davidfowl/BedrockFramework/issues/41) | Connection Pooling；Experimental 已有 pooling 实现，成熟度及缺失能力待核。 | 标题筛查；代码搜索 |
-| [#40](https://github.com/davidfowl/BedrockFramework/issues/40) | Named pipe transport；当前 Experimental 已有 NamedPipe factory/listener。 | 标题筛查；代码搜索 |
-| [#38](https://github.com/davidfowl/BedrockFramework/issues/38) | code style/editorconfig；仓库当前有 `.editorconfig`，需确认原 issue 的具体规则是否覆盖。 | 标题筛查；文件存在 |
-| [#35](https://github.com/davidfowl/BedrockFramework/issues/35) | ProtocolReader 性能；已有 benchmark 项目，是否仍有可测退化需基准比较。 | 标题筛查 |
-| [#20](https://github.com/davidfowl/BedrockFramework/issues/20) | ProtocolReader 性能（列表索引标题）；与 #35 主题接近，需原文确认是否重复/关联。 | 标题筛查 |
-| [#19](https://github.com/davidfowl/BedrockFramework/issues/19) | 统一 server/client socket transport；当前共用 socket sender/receiver 基础设施，但 factory/listener 仍分开。 | 标题筛查；代码结构已核对 |
-
+| [#173](https://github.com/davidfowl/BedrockFramework/issues/173) LengthPrefixedProtocol 非合规消息 | 示例协议缺少长度边界检查；坏帧自动重同步属于协议设计。 | 部分可解决，已拒绝负长度和大于 1 MiB 的长度，提交 0f37a9e。没有同步标记时不能可靠恢复任意错帧。 |
+| [#172](https://github.com/davidfowl/BedrockFramework/issues/172) 发布独立 transports 包 | 功能/打包提案，不是缺陷。 | 可实现，但需先决定包和 API 边界；暂缓。关联 PR #176 已关闭，局部修复见处理索引。 |
+| [#170](https://github.com/davidfowl/BedrockFramework/issues/170) 并发 HTTP 请求报 Pipe 并发读写异常 | 真实能力缺口；一个连接上的多个 HTTP/1 请求没有并发协调。 | 可解决但需请求队列、响应体生命周期和取消语义，不是简单加锁；尚未实现。维护者确认并发请求应通过连接池隔离。 |
+| [#167](https://github.com/davidfowl/BedrockFramework/issues/167) HubProtocol 缺 invocationBinder | 使用咨询；Issue 正文只附截图，无法读取错误细节。 | 需提交可读代码/错误信息。现有 CreateFromConnection 要求 IInvocationBinder；暂不改 API。 |
+| [#162](https://github.com/davidfowl/BedrockFramework/issues/162) DuplexPipeStream/Adapter 可访问性 | StartTLS 使用需求真实，但“公开内部 adapter”未必是合适修复。 | 可由安全的协议升级 API 解决；与 #95 同属 TLS 中途升级设计。当前未提供升级 API，也未公开内部类型。 |
+| [#161](https://github.com/davidfowl/BedrockFramework/issues/161) MIDI realtime 消息交错 | 协议 parser 能力/用法问题，不是 transport 缺陷。 | 可在 MIDI 专用有状态 reader 中实现；通用 reader 可反复产出单条消息。未改框架接口。 |
+| [#156](https://github.com/davidfowl/BedrockFramework/issues/156) TLS no shared cipher | 所贴代码配置 Kestrel cipher suites，属于应用端 TLS 协商问题。 | 需要证书、协议版本、客户端支持等信息；无框架代码修复。 |
+| [#155](https://github.com/davidfowl/BedrockFramework/issues/155) 测试环境播种用户/角色 | ASP.NET Identity 模板/文档请求，与 Bedrock 网络库无关。 | 可由应用模板或指南解决；不在本仓库处理。 |
+| [#150](https://github.com/davidfowl/BedrockFramework/issues/150) 多项 Dispose 问题 | 代码审查项，包含少量资源清理建议和封装风格建议。 | 可逐项处理；TimerAwaitable 已被 PeriodicTimer 取代。SocketAsyncEventArgs 与 ServerConnection CTS 可补明确释放；SemaphoreSlim 无 unmanaged handle 使用证据，不能直接判为泄漏。未整体修复。 |
+| [#147](https://github.com/davidfowl/BedrockFramework/issues/147) Server Stop 后重启异常 | 当前 Server 的 timer、shutdown TCS 和 listener 生命周期均为一次性，属于真实缺陷。 | 可解决，但需一起重置生命周期状态；PR #148 只适用于旧 TimerAwaitable 代码，当前未修。维护者曾明确请作者提交修复。 |
+| [#138](https://github.com/davidfowl/BedrockFramework/issues/138) WebSocket 负载大于 125 字节断连 | 真实互操作缺陷；当前存在扩展长度写帧代码仍不能证明完整 WebSocket 连接路径正确。 | 可解决。当前开放 PR #177 声称处理并附互操作测试；本地未验证、未合并。 |
+| [#132](https://github.com/davidfowl/BedrockFramework/issues/132) Variable-size length-fielded framing | 新协议功能请求，不是当前协议解析缺陷。 | 可实现；PR #143 有实现，但 peer 长度缺少负数/上限/溢出保护，需修改和补边界测试后考虑合并。 |
+| [#127](https://github.com/davidfowl/BedrockFramework/issues/127) 如何断开客户端 | 使用咨询，不是框架缺陷。 | ConnectionContext.Abort/Dispose 可断开；优雅关闭由应用协议定义。PR #130 给出样例方向，未并入。 |
+| [#113](https://github.com/davidfowl/BedrockFramework/issues/113) Stateless authentication cookies | 应用层认证/授权功能提案，不属于通用 transport。 | 可作为独立协议/中间件；本仓库不实现。 |
+| [#110](https://github.com/davidfowl/BedrockFramework/issues/110) 自动重连放在哪层 | 架构咨询，不是缺陷。 | 应由具体 client/protocol 管理重试和会话状态；transport 透明重连会改变连接语义。无需框架改动。 |
+| [#109](https://github.com/davidfowl/BedrockFramework/issues/109) 连接之间消息路由/分组 | 应用需要 Hub/group 类功能，不是底层 Server 缺陷。 | 可由 singleton registry 或 Hub 层实现；当前 Server 不提供业务分组 API。 |
+| [#105](https://github.com/davidfowl/BedrockFramework/issues/105) 项目是否继续维护 | 状态咨询，不是代码问题。 | 当前仓库已有 net8/net9 目标；需维护者回复项目路线，代码侧无需修改。 |
+| [#104](https://github.com/davidfowl/BedrockFramework/issues/104) TLS RFC6066 最大分片长度 | TLS 能力咨询/功能请求，尚无复现缺陷。 | 需先确认 .NET SslStream 和底层平台能否协商并暴露该扩展；当前 middleware 没有该选项，未实现。 |
+| [#97](https://github.com/davidfowl/BedrockFramework/issues/97) 缺少 System.IO.Pipelines | 针对 .NET 5 RC 的历史构建问题。 | 当前项目已有 ASP.NET Core framework reference 和 Pipelines 包，现行目标已覆盖；无需另修。 |
+| [#95](https://github.com/davidfowl/BedrockFramework/issues/95) XMPP StartTLS | 协议升级能力缺口，确实需要连接从明文切到 TLS。 | 可解决，但要定义暂停读写、残留缓冲区交接、握手失败回滚；当前 TLS middleware 只支持初始握手，尚未实现。 |
+| [#94](https://github.com/davidfowl/BedrockFramework/issues/94) NATS 客户端反馈 | 外部客户端作者请求代码评审，不是仓库缺陷。 | 需要针对外部实现给建议；无本地代码修复。 |
+| [#93](https://github.com/davidfowl/BedrockFramework/issues/93) Bedrock 视频链接 | 内容分享，不是 issue。 | 无需解决。 |
+| [#92](https://github.com/davidfowl/BedrockFramework/issues/92) 大量断连异常导致服务端变慢 | 可能是真实性能/日志问题；报告 500 客户端断开时异常过多。 | 当前 Server 已抑制 ConnectionReset/ConnectionAborted，但缺少原负载复现；列为部分覆盖、待复现，不宣称完全解决。 |
+| [#91](https://github.com/davidfowl/BedrockFramework/issues/91) TCP 粘包/拆包 | TCP 使用问题，不是 transport 缺陷。 | 应通过 IMessageReader 定义协议 framing；已有长度前缀样例，无需在 TCP 层拆包。 |
+| [#89](https://github.com/davidfowl/BedrockFramework/issues/89) 客户端支持 netstandard2.0 | 旧 TFM 兼容性功能请求，不是缺陷。 | 可评估多目标，但当前框架依赖和支持矩阵是 net8/net9；暂不支持旧目标。 |
+| [#88](https://github.com/davidfowl/BedrockFramework/issues/88) QUIC support | 新 transport 功能请求。 | 可基于 .NET QUIC API 新建连接/stream adapter，但需目标平台和抽象设计；尚无实现。 |
+| [#86](https://github.com/davidfowl/BedrockFramework/issues/86) SerialPort transport | 新 transport 功能请求。 | 可单独封装串口，但串口读写/断连语义未必等同 TCP stream；需独立设计，尚无实现。 |
+| [#85](https://github.com/davidfowl/BedrockFramework/issues/85) 统计自定义协议收发字节 | 使用/观测能力咨询，不是已有功能故障。 | 可通过计数 Pipe 或连接 middleware 实现；目前没有通用计数 middleware，未添加。 |
+| [#83](https://github.com/davidfowl/BedrockFramework/issues/83) UDP transport | 新 transport 功能请求。 | 可做，但 datagram、多 peer、丢包语义不同于当前单连接 byte stream；应新建独立抽象，未实现。 |
+| [#79](https://github.com/davidfowl/BedrockFramework/issues/79) 客户端 ThrowLatchedException | 有 reproducer 链接的连接异常报告；维护者标注为 #19 重复项。 | 可重测，但原 gist 使用 2020 年 Bedrock 快照，当前 Socket/连接实现已演进；本轮未重放，不能判为现行缺陷。 |
+| [#77](https://github.com/davidfowl/BedrockFramework/issues/77) TechEmpower HTTP benchmark entry | benchmark 集成任务，不是库缺陷。 | HTTP 栈稳定后可加外部 benchmark 项目；目前未处理。 |
+| [#69](https://github.com/davidfowl/BedrockFramework/issues/69) SequenceReader parser overload | API/性能提案，不是功能缺陷。 | 可用兼容 overload/新接口实现；需维持现有 IMessageReader 实现兼容并证明性能收益，未实现。 |
+| [#67](https://github.com/davidfowl/BedrockFramework/issues/67) Http1 reader examined/consumed 异常 | 历史 parser 缺陷报告，评论还记录 Http1ResponseMessageReader 的 SequenceReader 越界异常。 | 当前实现已演进但没有重放 gist；可解决但现状未确认，需按当前代码复现后再改。 |
+| [#62](https://github.com/davidfowl/BedrockFramework/issues/62) WebSocketProtocol API 设计 | 原始需求是实现并讨论 WebSocket message/stream API，不是单点 bug。 | 当前已有基于 System.Net.WebSockets 的 adapter；native protocol/session API 在 PR #177，尚未合并。 |
+| [#61](https://github.com/davidfowl/BedrockFramework/issues/61) ConnectAsync 未观察到任务异常 | 历史客户端超时异常报告，旧栈来自 APM Socket.EndConnect。 | 当前已改为 await Socket.ConnectAsync 并传 cancellation token，旧异常路径不存在；判断为很可能已解决，尚未重放原场景。 |
+| [#60](https://github.com/davidfowl/BedrockFramework/issues/60) 启用 Nullable Reference Types | 质量/可维护性提案；当前 csproj 未启用 NRT。 | 可解决，但需逐项目处理 nullable warnings 和 API 注解；尚未处理。 |
+| [#58](https://github.com/davidfowl/BedrockFramework/issues/58) NoDelay 和连接超时配置 | 客户端 Socket 配置能力缺口。 | 超时已有 cancellation token 可供调用方控制；NoDelay 缺少公开配置，可增加 Socket options，尚未处理。 |
+| [#49](https://github.com/davidfowl/BedrockFramework/issues/49) MVP 里程碑清单 | 项目路线清单，不是一个独立缺陷。 | 多个子项已在 Experimental 存在，完成度分别见 #41/#42/#38/#40；本条不单独修复。 |
+| [#44](https://github.com/davidfowl/BedrockFramework/issues/44) OpenSSL TLS parser/实现 | 大型功能提案，不是当前 TLS 缺陷。 | 当前基于 SslStream；除非有明确平台能力缺口，不建议维护另一套 TLS 协议实现，未实现。 |
+| [#42](https://github.com/davidfowl/BedrockFramework/issues/42) HTTP/2 完成度 | 功能完成/互操作验证事项。 | Experimental 已有 HTTP/2 client/server/protocol；需与 Kestrel/HttpClient 做互操作验证后才能稳定化，尚未完成。 |
+| [#41](https://github.com/davidfowl/BedrockFramework/issues/41) HTTP/1 parser/writer/body 支持 | 功能完成度事项，不是单一 bug。 | Experimental 有主要 reader/writer/body reader；清单仍缺全面测试/部分 writer，需逐项补齐。 |
+| [#40](https://github.com/davidfowl/BedrockFramework/issues/40) Connection pooling 完成度 | 功能完成度事项：扩展点和测试不足。 | Experimental 已有默认 pooling；可补自定义 pool 扩展及并发/失败测试，当前不应承诺稳定。 |
+| [#38](https://github.com/davidfowl/BedrockFramework/issues/38) Named pipe transport 完成度 | 功能完成度事项，不是已报告单点 bug。 | Experimental 已有 client/listener/context；缺专项测试和成熟度证明，需测试后考虑迁入核心。 |
+| [#35](https://github.com/davidfowl/BedrockFramework/issues/35) code style/editorconfig | 建议事项；仓库已有 .editorconfig。 | 可按维护者偏好增加 analyzer，但不是缺陷；现状已有共享格式设置，不继续扩展。 |
+| [#20](https://github.com/davidfowl/BedrockFramework/issues/20) ProtocolReader 性能 | 性能事项；正文已将缓存内同步解析标成完成，剩余建议是 IValueTaskSource。 | 第一项已实现；第二项可做但复杂且未经 benchmark 证明收益，不实施未经测量的优化。 |
+| [#19](https://github.com/davidfowl/BedrockFramework/issues/19) 统一 client/server socket transport | 历史架构优化提案，不是当前功能错误。 | 当前共用 socket sender/receiver 但 factory/listener 分离；是否统一需 benchmark，暂不重构。 |
 ## 18 个开放 Pull Request
 
-PR 的“已看”级别特指 diff/提交内容可读；只读到 PR 标题或提交页的，不视为完成代码审查。
+以 2026-12-02 GitHub API 的 open PR 列表为准。#176 已关闭，作为历史参考保留在处理索引；新增的 #177 已纳入本表。这里逐项给出是否可直接合并及需要的修改。
 
-| PR | 标题 / 本地判断 | 证据 |
+| PR | 审查结论 / 合并建议 | 本地处理 |
 | --- | --- | --- |
-| [#176](https://github.com/davidfowl/BedrockFramework/pull/176) | 抽出 transports 独立包；整项未合并，仅移植两项独立修复。页面显示 2026-10-19 已关闭，索引状态可能滞后。 | PR 页面已读；本地部分移植 |
-| [#166](https://github.com/davidfowl/BedrockFramework/pull/166) | 有缓冲数据时才调用 parser；已移植单行空 buffer guard，避免空输入触发解析器。提交 `aa89f0b`。 | diff 已读；修复已移植，未合并整个 PR |
-| [#160](https://github.com/davidfowl/BedrockFramework/pull/160) | Protocol 层小改进；移植释放后写入应抛异常，其他优化/benchmark 未采纳。 | PR 页面已读；部分移植 |
-| [#159](https://github.com/davidfowl/BedrockFramework/pull/159) | 运行中的 Server 动态增删 listener；当前 builder 只在 Build 前收集 bindings，Server 无运行时增删 API。 | 标题 + 本地代码筛查 |
-| [#158](https://github.com/davidfowl/BedrockFramework/pull/158) | 更新 Nerdbank.GitVersioning 支持 arm64；构建依赖改动，未合并。 | 标题筛查 |
-| [#154](https://github.com/davidfowl/BedrockFramework/pull/154) | 将 URI 按 relative 处理前先验证；已按 `UriKind.RelativeOrAbsolute` 修复 absolute-form 请求目标，未直接合并 PR。提交 `4cf03f1`。 | diff 已读；已适配修复 |
-| [#149](https://github.com/davidfowl/BedrockFramework/pull/149) | 添加 comparison type；缺 diff，无法评估 API/兼容性。 | 标题筛查 |
-| [#148](https://github.com/davidfowl/BedrockFramework/pull/148) | 旧实现中仅重建 `TimerAwaitable`；当前是 readonly `PeriodicTimer`，且 `_shutdownTcs`、listener 列表也不能重置。其补丁不能修复当前 Server 重启，需按当前生命周期另行设计。 | diff 已读；不适用当前基线 |
-| [#143](https://github.com/davidfowl/BedrockFramework/pull/143) | Variable Size Length Fielded Protocol；需确认格式、边界检查和与 #132/#173 的关系。 | 标题筛查 |
-| [#142](https://github.com/davidfowl/BedrockFramework/pull/142) | 对 LoggingStream 使用 StringBuilder pool 并公开类型；`Log` 未用 `try/finally` 归还对象，且公开 API/新增依赖不必要，暂不采纳。 | diff 已读；不合并 |
-| [#141](https://github.com/davidfowl/BedrockFramework/pull/141) | 客户端 app UX；示例/UI 改动，需 diff 才能判断是否仍适用。 | 标题筛查 |
-| [#140](https://github.com/davidfowl/BedrockFramework/pull/140) | Add cancel and complete；需区分 PipeReader cancellation 与连接生命周期的完成语义。 | 标题筛查 |
-| [#136](https://github.com/davidfowl/BedrockFramework/pull/136) | UDP client；与 #83 的 stream/datagram 抽象不匹配风险相同，不应直接并入现有 `ConnectionContext` 语义。 | 标题筛查；关联 issue 讨论已读 |
-| [#130](https://github.com/davidfowl/BedrockFramework/pull/130) | 自定义 protocol 更新；与 #127 断开连接用法相关，缺 diff 无法确认具体修改。 | 标题筛查 |
-| [#128](https://github.com/davidfowl/BedrockFramework/pull/128) | 修复 connection messages；可能关联 #79 客户端完成/异常路径，需 diff 和测试。 | 标题筛查 |
-| [#126](https://github.com/davidfowl/BedrockFramework/pull/126) | Dispose LoggerFactory；当前服务从 provider 获取 ILoggerFactory，所有权/释放责任需检查注册生命周期及 diff。 | 标题 + 本地代码筛查 |
-| [#102](https://github.com/davidfowl/BedrockFramework/pull/102) | 将 Semaphore 获取放入命令执行路径，避免构建请求抛异常后锁永久占用；已移植锁生命周期修复，未合并其余清理。提交 `79ccc61`。 | diff 已读；修复已移植 |
-| [#73](https://github.com/davidfowl/BedrockFramework/pull/73) | WIP WebSocket protocol 初始实现；当前 Experimental 已有 WebSocket protocol 与 frame 实现，需 diff 对照差异。 | 标题 + 本地代码筛查 |
+| [#177](https://github.com/davidfowl/BedrockFramework/pull/177) WebSocket native protocol / compression / HTTP2 / Blazor | **修改并拆分后再考虑合并，不能直接合并。**约 7.4k 行，跨协议栈、压缩、HTTP/2、浏览器 TFM 和样例；PR 描述声称 429 测试及 Autobahn 结果，但本轮未独立运行，GitHub check-runs 未返回结果。先拆功能、逐模块复核协议边界与安全性，并在当前基线上跑其测试。它声称关闭 #138，但目前不能视为已解决。 | 未合并；待分模块复核和验证。 |
+| [#166](https://github.com/davidfowl/BedrockFramework/pull/166) 有缓存数据时才解析 | **需 rebase/选取单行后合并，不合并整个历史分支。**空缓存 guard 已移植，原分支带历史 merge commit。 | 已移植；aa89f0b。 |
+| [#160](https://github.com/davidfowl/BedrockFramework/pull/160) Protocol 层改进 | **修改后再考虑合并。**其 ProtocolWriter 大改和批量写 API 需独立评审；释放后写入抛异常已单独移植。 | 部分移植；92d059e。 |
+| [#159](https://github.com/davidfowl/BedrockFramework/pull/159) 运行时增删 Server listener | **需修改后再考虑合并。**大范围加入 listener 字典、锁和 API；必须解决 endpoint 冲突策略、Stop/取消竞态和 per-listener 生命周期，并 rebase 到当前 Server。 | 未合并；设计/生命周期未解决。 |
+| [#158](https://github.com/davidfowl/BedrockFramework/pull/158) 更新 Nerdbank.GitVersioning | **无需合并。**PR 升到 3.5.119，而本地已是 3.6.146，目标问题已被更高版本覆盖。 | 无改动。 |
+| [#154](https://github.com/davidfowl/BedrockFramework/pull/154) URI relative 检查 | **修改后合并该修复即可。**PR 仅改 reader 一处；本地改为 RelativeOrAbsolute，比按首字符 / 判断覆盖面更完整。 | 已适配；4cf03f1。 |
+| [#149](https://github.com/davidfowl/BedrockFramework/pull/149) comparison type | **不建议合并。**Host 字符串比较指定 Ordinal 与 string.Equals 默认语义相同；PR 还夹带 editorconfig 和 solution 改动。 | 无改动。 |
+| [#148](https://github.com/davidfowl/BedrockFramework/pull/148) Server restart timer fix | **不能直接合并，需按现有 Server 重写。**补丁针对旧 TimerAwaitable；当前还有只读 PeriodicTimer、一次性 shutdown TCS 和 listener 状态需重置。 | 未处理；关联 Issue #147 仍开放。 |
+| [#143](https://github.com/davidfowl/BedrockFramework/pull/143) Variable Size Length Fielded Protocol | **修改后再考虑合并。**协议实现没有验证负数/最大 payload 长度及长度计算溢出；先明确 header 契约并补充异常输入测试。 | 未合并；关联 Issue #132。 |
+| [#142](https://github.com/davidfowl/BedrockFramework/pull/142) LoggingStream 优化 | **修改后再考虑合并，当前不采纳。**对象池必须 finally 归还；公开内部类型、引入依赖和性能收益均需论证。 | 未合并。 |
+| [#141](https://github.com/davidfowl/BedrockFramework/pull/141) 客户端示例菜单 UX | **可以按需移植后合并，但不是核心修复。**改菜单重绘和拼写；Console.Clear 应考虑重定向运行。 | 未移植。 |
+| [#140](https://github.com/davidfowl/BedrockFramework/pull/140) Protocol cancel/complete API | **修改后再考虑合并。**需统一 CompleteAsync 与 DisposeAsync 是否完成底层 Pipe、重复调用/并发写入和取消状态语义。 | 未合并；需要 API 语义及测试。 |
+| [#136](https://github.com/davidfowl/BedrockFramework/pull/136) UDP client sample | **不合并为现有 transport。**它添加独立 UDP 示例，不提供完整 datagram connection abstraction，不能解决 #83 的抽象需求。 | 未合并。 |
+| [#130](https://github.com/davidfowl/BedrockFramework/pull/130) 自定义协议断开示例 | **修改后可合并为样例。**需区分 Abort 硬断开与协议优雅关闭，移除重复 dispose 并处理 Console.ReadLine 返回 null。 | 未移植；关联 #127。 |
+| [#128](https://github.com/davidfowl/BedrockFramework/pull/128) 修正连接端点日志 | **可直接合并其语义，需适配当前样例文件。**四处把客户端本地端点改为服务器 RemoteEndPoint。 | 已适配；d213741。 |
+| [#126](https://github.com/davidfowl/BedrockFramework/pull/126) 释放示例 LoggerFactory | **可直接合并其语义，需适配当前样例文件。**仅释放 sample 自建工厂，不 dispose 由 DI provider 所有的工厂。 | 已适配；4cc3b2e。 |
+| [#102](https://github.com/davidfowl/BedrockFramework/pull/102) Memcached semaphore 清理 | **可直接移植核心调整。**在命令执行入口统一获取锁，避免请求构造失败后锁未释放；没有合入其它格式化改动。 | 已移植；79ccc61。 |
+| [#73](https://github.com/davidfowl/BedrockFramework/pull/73) WIP WebSocket protocol | **不合并。**PR 自述关闭握手、UTF-8 验证和完整测试未完成；被新 PR #177 的方案取代，后者仍需审查。 | 未合并。 |
 
-## 已读取 PR diff 后的处理建议
+结论：已在本地参考/移植 #102、#126、#128、#154、#160、#166；历史 PR #176 也只移植了部分修复。没有直接合并上游 PR。#141 可选样例体验改进，其余条目按上表修改、拆分、验证或暂不合并。
 
-| PR | 判断 | 依据 |
-| --- | --- | --- |
-| #102 | **可参考，已移植关键修复** | 锁获取从参数编码之前移到统一执行入口，确保编码/构造请求失败不遗留 semaphore。 |
-| #154 | **可参考，已按更完整规则修复** | 原 PR 只用首字节 `/` 区分相对与绝对 URI；本地用 `RelativeOrAbsolute` 接受两种 request-target。 |
-| #166 | **可参考，已移植单行修复** | parser 仅在缓存 buffer 非空时调用。 |
-| #148 | **不直接合并** | 补丁针对旧 `TimerAwaitable`；当前实现为 `PeriodicTimer`，重启还受一次性 shutdown TCS 和 listener 生命周期影响。Issue #147 仍需针对现实现另行修复。 |
-| #159 | **不直接合并** | 约 276 行改动、引入 endpoint 去重与运行时 listener API；新增和停止 listener 的锁/取消/关闭语义需重新设计，且代码基线落后。可参考其 API 需求及测试场景。 |
-| #143 | **暂不合并** | 新 framing parser 对 peer 提供的 payload length 缺少非负、最大长度及溢出校验；只含基本读写测试，需先补协议约束和防御性解析。 |
-| #142 | **不合并** | StringBuilder 归还未受 `finally` 保护，且把内部 LoggingStream 改成 public 并新增对象池依赖，性能收益也未由可比基准证明。 |
-| #136 | **不合并** | UDP server/client 示例绕过 stream connection 抽象，不构成与现有 API 一致的 datagram transport；和 #83 的抽象边界问题相同。 |
-| #126 | **不合并** | 示例级 Dispose 改动不足以证明框架可 Dispose 从 DI provider 获取的 logger factory；通常所有权属于容器。 |
-| #149 | **不直接合并** | 对 Host 字符串指定 Ordinal 比较没有带来行为改变（string 默认相等已是 ordinal），并夹带编辑器配置及 solution 改动。 |
-| #158 | **无需采纳该版本** | PR 只把 Nerdbank.GitVersioning 升至 3.5.119；本地已是 3.6.146。 |
-| #160 | **部分移植** | 采用释放后写入抛异常行为；其余大规模 ProtocolWriter 重写与 benchmark/tests 未直接合并。 |
-| #176 | **部分移植，不合并拆包** | 移植 endpoint equality 和 socket cancellation；完整拆分会移动大量文件、改变包/API 边界。 |
-| #73 | **不合并** | 初始 WebSocket protocol 代码体量大且当前已有不同实现；必须做协议一致性、控制帧、关闭握手和互操作测试。 |
-| #130、#128、#141 | **仅可参考示例** | 修改集中在客户端示例菜单、连接日志、取消/断开流程；与核心功能修复关系有限，部分示例生命周期写法需清理后才能采用。 |
+## PR 处理结论汇总
 
-其余 PR（#140 等）已拉取提交引用并看过变更范围；因改动依赖具体调用约定、缺少足够测试或与当前 API 不相符，当前不建议直接合并。#141/#130/#128 的建议仅针对示例，不代表逐项验证运行行为。
+- 已单独移植并注明来源的 PR：#102、#126、#128、#154、#160、#166；另有已关闭的 #176 局部移植。以上均未直接合并上游 PR。
+- 需改动或拆分后再考虑：#140、#143、#159、#177；示例类 #130 需修正生命周期后再考虑。
+- 无需合并或不应合并：#73、#136、#142、#148、#149、#158；#141 是可选的样例 UX 改进。
 
 ## 审查覆盖范围与待补证
 
-- 清单覆盖：46/46 issues、18/18 PRs 均有编号和初步分类；其中部分历史 issue 及 PR diff 在本次环境不可读。
-- 深度覆盖：18 个 PR 的提交引用现已拉取并对变更范围完成筛查；少数 PR 仍未逐文件逐行审阅。Issue 表中的“标题筛查”项仍需读取正文/讨论后，才能确认用户场景和关闭条件。
-- 对可见的当前代码进行了静态对照；没有为每项运行复现或测试，不把静态判断表述成验证结论。
-- 本次未在上游关闭、评论或合并任何条目。本地没有直接合并上游 PR；相关修复作为独立本地提交，并在提交信息注明参考 PR。
-
+- Issue 清单：当前 46 个 open Issue 的标题和正文已从 GitHub API 获取并逐项分类；未逐一复核所有讨论串。仅有截图的 #167、依赖旧 gist/运行环境的 #67、#79 等，明确标为信息不足或未复现。
+- PR 清单：当前 18 个 open PR 均已获取 head/base 元数据和变更范围；对重点候选检查了实际 diff。#177 等大 PR 未逐行审完，不能视为完整代码审查或合并批准。
+- PR #177 描述中自报 429 个测试及 Autobahn 结果；本轮未独立运行。其 GitHub check-runs 查询未返回检查结果。
+- 对本地实现做静态检查；本轮未运行测试。仓库固定 SDK 9.0.100；环境虽有 9.0.321/11.0.100，当前 SDK resolver 无法选择兼容版本。
+- 未在上游关闭、评论或合并任何条目。本地参考改动均为独立提交，提交信息注明来源。
 ## 构建与验证记录
 
-未运行测试。前一轮尝试 `dotnet build BedrockFramework.sln --no-restore` 时，仓库要求 SDK 9.0.100，而环境只有 SDK 11.0.100，构建未启动。当前审查新增的是文档，不据此声称代码验证通过。
+本轮未运行测试或构建；未据此声称代码验证通过。
