@@ -152,7 +152,19 @@ namespace Bedrock.Framework
 
         public void RequestClose()
         {
-            _connectionClosingCts.Cancel();
+            try
+            {
+                _connectionClosingCts.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+                // The connection completed and disposed its lifetime source concurrently.
+            }
+        }
+
+        public void Dispose()
+        {
+            _connectionClosingCts.Dispose();
         }
 
         // For logging to get the connection data

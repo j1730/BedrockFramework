@@ -50,6 +50,8 @@ internal class SocketSender
         return _awaitable;
     }
 
+    public void Dispose() => _eventArgs.Dispose();
+
     private SocketAwaitable SendAsync(ReadOnlyMemory<byte> memory)
     {
         // The BufferList getter is much less expensive then the setter.

@@ -212,6 +212,7 @@ public class Server
                     await serverConnection.FireOnCompletedAsync().ConfigureAwait(false);
 
                     await connection.DisposeAsync().ConfigureAwait(false);
+                    serverConnection.Dispose();
 
                     // Remove the connection from tracking
                     _connections.TryRemove(serverConnection.Id, out _);

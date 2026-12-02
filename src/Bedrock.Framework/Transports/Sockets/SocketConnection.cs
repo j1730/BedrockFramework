@@ -64,6 +64,8 @@ internal class SocketConnection : ConnectionContext, IConnectionInherentKeepAliv
         catch
         {
             _socket.Dispose();
+            _sender.Dispose();
+            _receiver.Dispose();
             throw;
         }
 
@@ -112,6 +114,8 @@ internal class SocketConnection : ConnectionContext, IConnectionInherentKeepAliv
         finally
         {
             // Complete the output after disposing the socket
+            _sender.Dispose();
+            _receiver.Dispose();
             _application.Input.Complete(sendError);
         }
     }

@@ -36,4 +36,6 @@ internal class SocketReceiver
 
         return _awaitable;
     }
+
+    public void Dispose() => _eventArgs.Dispose();
 }
