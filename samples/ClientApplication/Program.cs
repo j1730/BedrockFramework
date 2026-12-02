@@ -27,20 +27,14 @@ var serviceProvider = new ServiceCollection().AddLogging(builder =>
 })
 .BuildServiceProvider();
 
-Console.WriteLine("Samples: ");
-Console.WriteLine("1. Echo Server");
-Console.WriteLine("2. HttpClient");
-Console.WriteLine("3. SignalR");
-Console.WriteLine("4. Echo Server With TLS enabled");
-Console.WriteLine("5. In Memory Transport Echo Server and client");
-Console.WriteLine("6. Length prefixed custom binary protocol");
-Console.WriteLine("7. Talk to local docker dameon");
-Console.WriteLine("8. Memcached protocol");
-Console.WriteLine("9. RebbitMQ protocol");
-Console.WriteLine("0. Native WebSocket client (run the server sample first)");
-
 while (true)
 {
+    if (!Console.IsOutputRedirected)
+    {
+        Console.Clear();
+    }
+
+    PrintMenu();
     var keyInfo = Console.ReadKey();
 
     if (keyInfo.Key == ConsoleKey.D1)
@@ -93,6 +87,21 @@ while (true)
         Console.WriteLine("Native WebSocket client");
         await WebSocketClient(serviceProvider);
     }
+}
+
+static void PrintMenu()
+{
+    Console.WriteLine("Samples:");
+    Console.WriteLine("1. Echo server");
+    Console.WriteLine("2. HTTP client");
+    Console.WriteLine("3. SignalR");
+    Console.WriteLine("4. Echo server with TLS");
+    Console.WriteLine("5. In-memory transport echo server and client");
+    Console.WriteLine("6. Length-prefixed custom binary protocol");
+    Console.WriteLine("7. Talk to local Docker daemon");
+    Console.WriteLine("8. Memcached protocol");
+    Console.WriteLine("9. RabbitMQ protocol");
+    Console.WriteLine("0. Native WebSocket client (run the server sample first)");
 }
 
 static async Task WebSocketClient(IServiceProvider serviceProvider)
