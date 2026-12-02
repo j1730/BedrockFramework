@@ -41,6 +41,26 @@
 
 以上代码改动均各自独立提交，提交信息注明来源。PR #177 已直接合并到本地分支；没有在上游关闭、评论或推送改动。
 
+## 未解决与待确认事项（摘要）
+
+以下是当前仍需要工作或证据的事项；它们不是“全部都是已确认缺陷”。详细判断仍以对应 Issue/PR 行为准。
+
+| 类别 | Issue / PR | 当前未完成内容 |
+| --- | --- | --- |
+| 需要设计或实现 | Issue [#170](https://github.com/davidfowl/BedrockFramework/issues/170) | 一个连接上的并发 HTTP/1 请求协调尚未实现；需定义队列、响应体生命周期、取消语义。维护者建议用连接池隔离并发。 |
+| 需要设计或实现 | Issues [#95](https://github.com/davidfowl/BedrockFramework/issues/95)、[#162](https://github.com/davidfowl/BedrockFramework/issues/162) | StartTLS/协议中途切换尚无安全 API；需设计暂停读写、残留缓冲区交接和握手失败处理。 |
+| 需要设计或实现 | Issues [#60](https://github.com/davidfowl/BedrockFramework/issues/60)、[#69](https://github.com/davidfowl/BedrockFramework/issues/69) | NRT 需要跨项目迁移和 API 注解；SequenceReader overload 需要兼容性设计与基准数据。 |
+| 尚待完成度/稳定性证明 | Issues [#38](https://github.com/davidfowl/BedrockFramework/issues/38)、[#40](https://github.com/davidfowl/BedrockFramework/issues/40)、[#41](https://github.com/davidfowl/BedrockFramework/issues/41)、[#42](https://github.com/davidfowl/BedrockFramework/issues/42) | Named pipe、connection pooling、HTTP/1 和 HTTP/2 仍缺专项测试、互操作或稳定性证明；不代表完全没有实现。 |
+| 尚未实现的功能提案 | Issues [#83](https://github.com/davidfowl/BedrockFramework/issues/83)、[#86](https://github.com/davidfowl/BedrockFramework/issues/86)、[#88](https://github.com/davidfowl/BedrockFramework/issues/88)、[#104](https://github.com/davidfowl/BedrockFramework/issues/104)、[#172](https://github.com/davidfowl/BedrockFramework/issues/172) | UDP、SerialPort、QUIC、TLS RFC6066 扩展和 transports 独立打包尚未实现/定案；需先明确 transport、平台或包边界。 |
+| 仅部分处理 | Issues [#150](https://github.com/davidfowl/BedrockFramework/issues/150)、[#173](https://github.com/davidfowl/BedrockFramework/issues/173) | #150 只补了有明确所有权的资源释放；#173 拒绝负长度和超限帧，但没有同步标记就无法自动恢复任意错帧。 |
+| 需要复现或补环境信息 | Issues [#92](https://github.com/davidfowl/BedrockFramework/issues/92)、[#156](https://github.com/davidfowl/BedrockFramework/issues/156)、[#167](https://github.com/davidfowl/BedrockFramework/issues/167) | #92 的 500 客户端断连负载未重放；#156 缺证书/协议/平台信息；#167 只有截图，缺可读错误和代码。 |
+| 旧 reproducer 未完整重放 | Issues [#61](https://github.com/davidfowl/BedrockFramework/issues/61)、[#67](https://github.com/davidfowl/BedrockFramework/issues/67)、[#79](https://github.com/davidfowl/BedrockFramework/issues/79) | #61 当前已 await Socket.ConnectAsync，但公网超时未重放；#67 已新增逐字节分段回归测试，但旧 gist 外壳未重放；#79 已通过本地 TCP echo 半关闭测试，旧 Kestrel gist 外壳未重放。 |
+| 本地已处理，上游状态未变 | Issues [#62](https://github.com/davidfowl/BedrockFramework/issues/62)、[#138](https://github.com/davidfowl/BedrockFramework/issues/138)，PR [#177](https://github.com/davidfowl/BedrockFramework/pull/177) | PR #177 已在本地提交 0fca63f 合并并通过当前测试；原 PR 与 issues 仍在上游开放。本地未在上游评论、关闭或推送，也未逐行完成完整安全审查；Autobahn 互操作未重跑。 |
+| PR 只部分移植或未采纳 | PRs [#130](https://github.com/davidfowl/BedrockFramework/pull/130)、[#140](https://github.com/davidfowl/BedrockFramework/pull/140)、[#142](https://github.com/davidfowl/BedrockFramework/pull/142)、[#143](https://github.com/davidfowl/BedrockFramework/pull/143)、[#159](https://github.com/davidfowl/BedrockFramework/pull/159)、[#160](https://github.com/davidfowl/BedrockFramework/pull/160) | #130 只移植安全的 Abort 样例，不采纳 Complete/Cancel API；#143 只移植有边界保护的核心 framing，不含其 sample/benchmarks；#160 只保留 dispose 后异常；#140/#142/#159 暂不合并，理由见 PR 表。 |
+| 不合并或无需合并 | PRs [#73](https://github.com/davidfowl/BedrockFramework/pull/73)、[#136](https://github.com/davidfowl/BedrockFramework/pull/136)、[#149](https://github.com/davidfowl/BedrockFramework/pull/149)、[#158](https://github.com/davidfowl/BedrockFramework/pull/158) | #73 被后续 WebSocket 实现取代；#136 只是 UDP 样例，不是 datagram transport；#149 改动语义冗余且夹带无关文件；#158 的目标版本已被仓库更高版本覆盖。 |
+
+除明确写成“已处理/已适配”的本地提交外，以上项目仍是待办、暂缓或待补证。即使本地已解决，上游 Issue/PR 是否关闭仍由上游维护者决定。
+
 ## 46 个开放 Issue
 
 以下按 2026-12-02 GitHub API 返回、并于 2026-12-03 确认编号集合未变化的开放 Issue 清单逐项判断。状态说明聚焦“是否需要修改 BedrockFramework、是否可解决、当前处理结果”；使用咨询、功能提案和应用层需求不会误标为代码缺陷。
@@ -129,7 +149,7 @@
 ## 审查覆盖范围与待补证
 
 - Issue 清单：当前 46 个 open Issue 的标题和正文已从 GitHub API 获取并逐项分类；未逐一复核所有讨论串。仅有截图的 #167 和依赖旧 gist/运行环境的 #79 等，明确标为信息不足或未复现；#67 已检查原 issue 讨论但未重放 gist。
-- PR 清单：当前 18 个 open PR 均已获取 head/base 元数据和变更范围；对重点候选检查了实际 diff。#177 等大 PR 未逐行审完，不能视为完整代码审查或合并批准。
+- PR 清单：当前 18 个 open PR 均已获取 head/base 元数据和变更范围；对重点候选检查了实际 diff。PR #177 已在本地合并并验证测试，但尚未逐行完成完整安全审查，Autobahn 也未重跑；不要把本地合入等同上游 PR 已合并或互操作认证完成。
 - PR #177 在临时 worktree 合入当前 main 后实际构建成功，net8.0 与 net9.0 的测试各 429/429 通过；Autobahn 报告未独立重跑。
 - Issue #58/#67/#79/#132/#147/#150 的改动后完整测试通过：net8.0 和 net9.0 均为 439/439。#67 新增逐字节分段的 HTTP/1 request/response 用例；#79 新增 TCP echo 半关闭用例；#132 的 framing 边界和 #147 的多轮 Server 生命周期用例均包含在此结果中；现有编译警告仍存在。
 - PR #141 适配后的 ClientApplication 项目构建通过，net8.0/net9.0 均无错误；仓库既存 warning 仍存在。
