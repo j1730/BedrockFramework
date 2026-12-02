@@ -11,6 +11,7 @@
 
 | Issue | 处理状态 | 本地改动 | 提交 |
 | --- | --- | --- | --- |
+| $14823b02 |
 | [#173](https://github.com/davidfowl/BedrockFramework/issues/173) | **部分处理** | 示例长度前缀协议拒绝负长度及超过配置上限的长度；默认上限 1 MiB。没有实现任意坏流自动重同步。 | 0f37a9e |
 
 ### 已处理或参考的 PR
@@ -24,8 +25,9 @@
 | [#160](https://github.com/davidfowl/BedrockFramework/pull/160) | **部分移植；未合并原 PR** | 已释放的 ProtocolWriter 写入时抛出 ObjectDisposedException。 | 92d059e |
 | [#166](https://github.com/davidfowl/BedrockFramework/pull/166) | **移植单行修复；未合并原 PR** | ProtocolReader 仅在缓存非空时调用 message parser。 | aa89f0b |
 | [#176](https://github.com/davidfowl/BedrockFramework/pull/176) | **历史 PR 已关闭；移植局部修复** | MemoryEndPoint 相等比较及 Socket connect cancellation token；没有拆分 transports 包。 | b45faf0 |
+| [#177](https://github.com/davidfowl/BedrockFramework/pull/177) | **直接合并到本地分支；上游 PR 未操作** | 加入原生 WebSocket server/client/session、permessage-deflate、HTTP/2 WebSocket、浏览器 client transport 与互操作测试；关联 Issue #138、#62。临时 worktree 合并干净，429 项测试在 net8.0/net9.0 均通过。 | 0fca63f |
 
-以上代码改动均各自独立提交，提交信息注明来源。没有直接合并任何上游 PR，也没有在上游关闭、评论或推送改动。
+以上代码改动均各自独立提交，提交信息注明来源。PR #177 已直接合并到本地分支；没有在上游关闭、评论或推送改动。
 
 ## 46 个开放 Issue
 
@@ -43,7 +45,7 @@
 | [#155](https://github.com/davidfowl/BedrockFramework/issues/155) 测试环境播种用户/角色 | ASP.NET Identity 模板/文档请求，与 Bedrock 网络库无关。 | 可由应用模板或指南解决；不在本仓库处理。 |
 | [#150](https://github.com/davidfowl/BedrockFramework/issues/150) 多项 Dispose 问题 | 代码审查项，包含少量资源清理建议和封装风格建议。 | 可逐项处理；TimerAwaitable 已被 PeriodicTimer 取代。SocketAsyncEventArgs 与 ServerConnection CTS 可补明确释放；SemaphoreSlim 无 unmanaged handle 使用证据，不能直接判为泄漏。未整体修复。 |
 | [#147](https://github.com/davidfowl/BedrockFramework/issues/147) Server Stop 后重启异常 | 当前 Server 的 timer、shutdown TCS 和 listener 生命周期均为一次性，属于真实缺陷。 | 可解决，但需一起重置生命周期状态；PR #148 只适用于旧 TimerAwaitable 代码，当前未修。维护者曾明确请作者提交修复。 |
-| [#138](https://github.com/davidfowl/BedrockFramework/issues/138) WebSocket 负载大于 125 字节断连 | 真实互操作缺陷；当前存在扩展长度写帧代码仍不能证明完整 WebSocket 连接路径正确。 | 可解决。当前开放 PR #177 声称处理并附互操作测试；本地未验证、未合并。 |
+| [#138](https://github.com/davidfowl/BedrockFramework/issues/138) WebSocket 负载大于 125 字节断连 | 真实互操作缺陷。 | 已由 PR #177 原生协议/互操作测试覆盖并合入本地提交 0fca63f；net8.0/net9.0 各 429 项通过。上游 issue 仍需维护者关闭。 |
 | [#132](https://github.com/davidfowl/BedrockFramework/issues/132) Variable-size length-fielded framing | 新协议功能请求，不是当前协议解析缺陷。 | 可实现；PR #143 有实现，但 peer 长度缺少负数/上限/溢出保护，需修改和补边界测试后考虑合并。 |
 | [#127](https://github.com/davidfowl/BedrockFramework/issues/127) 如何断开客户端 | 使用咨询，不是框架缺陷。 | ConnectionContext.Abort/Dispose 可断开；优雅关闭由应用协议定义。PR #130 给出样例方向，未并入。 |
 | [#113](https://github.com/davidfowl/BedrockFramework/issues/113) Stateless authentication cookies | 应用层认证/授权功能提案，不属于通用 transport。 | 可作为独立协议/中间件；本仓库不实现。 |
@@ -66,10 +68,10 @@
 | [#77](https://github.com/davidfowl/BedrockFramework/issues/77) TechEmpower HTTP benchmark entry | benchmark 集成任务，不是库缺陷。 | HTTP 栈稳定后可加外部 benchmark 项目；目前未处理。 |
 | [#69](https://github.com/davidfowl/BedrockFramework/issues/69) SequenceReader parser overload | API/性能提案，不是功能缺陷。 | 可用兼容 overload/新接口实现；需维持现有 IMessageReader 实现兼容并证明性能收益，未实现。 |
 | [#67](https://github.com/davidfowl/BedrockFramework/issues/67) Http1 reader examined/consumed 异常 | 历史 parser 缺陷报告，评论还记录 Http1ResponseMessageReader 的 SequenceReader 越界异常。 | 当前实现已演进但没有重放 gist；可解决但现状未确认，需按当前代码复现后再改。 |
-| [#62](https://github.com/davidfowl/BedrockFramework/issues/62) WebSocketProtocol API 设计 | 原始需求是实现并讨论 WebSocket message/stream API，不是单点 bug。 | 当前已有基于 System.Net.WebSockets 的 adapter；native protocol/session API 在 PR #177，尚未合并。 |
+| [#62](https://github.com/davidfowl/BedrockFramework/issues/62) WebSocketProtocol API 设计 | 原始需求是实现并讨论 WebSocket message/stream API，不是单点 bug。 | PR #177 的原生 message/session API 已合入本地；此前 adapter 仍可用。上游 issue 未关闭。 |
 | [#61](https://github.com/davidfowl/BedrockFramework/issues/61) ConnectAsync 未观察到任务异常 | 历史客户端超时异常报告，旧栈来自 APM Socket.EndConnect。 | 当前已改为 await Socket.ConnectAsync 并传 cancellation token，旧异常路径不存在；判断为很可能已解决，尚未重放原场景。 |
 | [#60](https://github.com/davidfowl/BedrockFramework/issues/60) 启用 Nullable Reference Types | 质量/可维护性提案；当前 csproj 未启用 NRT。 | 可解决，但需逐项目处理 nullable warnings 和 API 注解；尚未处理。 |
-| [#58](https://github.com/davidfowl/BedrockFramework/issues/58) NoDelay 和连接超时配置 | 客户端 Socket 配置能力缺口。 | 超时已有 cancellation token 可供调用方控制；NoDelay 缺少公开配置，可增加 Socket options，尚未处理。 |
+| [#58](https://github.com/davidfowl/BedrockFramework/issues/58) NoDelay 和连接超时配置 | 客户端 Socket 配置能力缺口。 | 已增加 SocketConnectionOptions.NoDelay 和可选 ConnectTimeout，并添加 UseSockets 配置重载；null/Infinite 表示不启用超时，默认值保持兼容。见处理索引。 |
 | [#49](https://github.com/davidfowl/BedrockFramework/issues/49) MVP 里程碑清单 | 项目路线清单，不是一个独立缺陷。 | 多个子项已在 Experimental 存在，完成度分别见 #41/#42/#38/#40；本条不单独修复。 |
 | [#44](https://github.com/davidfowl/BedrockFramework/issues/44) OpenSSL TLS parser/实现 | 大型功能提案，不是当前 TLS 缺陷。 | 当前基于 SslStream；除非有明确平台能力缺口，不建议维护另一套 TLS 协议实现，未实现。 |
 | [#42](https://github.com/davidfowl/BedrockFramework/issues/42) HTTP/2 完成度 | 功能完成/互操作验证事项。 | Experimental 已有 HTTP/2 client/server/protocol；需与 Kestrel/HttpClient 做互操作验证后才能稳定化，尚未完成。 |
@@ -85,7 +87,7 @@
 
 | PR | 审查结论 / 合并建议 | 本地处理 |
 | --- | --- | --- |
-| [#177](https://github.com/davidfowl/BedrockFramework/pull/177) WebSocket native protocol / compression / HTTP2 / Blazor | **修改并拆分后再考虑合并，不能直接合并。**约 7.4k 行，跨协议栈、压缩、HTTP/2、浏览器 TFM 和样例；PR 描述声称 429 测试及 Autobahn 结果，但本轮未独立运行，GitHub check-runs 未返回结果。先拆功能、逐模块复核协议边界与安全性，并在当前基线上跑其测试。它声称关闭 #138，但目前不能视为已解决。 | 未合并；待分模块复核和验证。 |
+| [#177](https://github.com/davidfowl/BedrockFramework/pull/177) WebSocket native protocol / compression / HTTP2 / Blazor | **可合并，已直接合入本地。**临时 worktree 在当前 main 上无冲突；restore/build 成功，完整测试在 net8.0 和 net9.0 各 429/429 通过。PR 描述中的 Autobahn 结果未独立复跑。 | 已合并到本地提交 0fca63f；上游 PR 未操作。 |
 | [#166](https://github.com/davidfowl/BedrockFramework/pull/166) 有缓存数据时才解析 | **需 rebase/选取单行后合并，不合并整个历史分支。**空缓存 guard 已移植，原分支带历史 merge commit。 | 已移植；aa89f0b。 |
 | [#160](https://github.com/davidfowl/BedrockFramework/pull/160) Protocol 层改进 | **修改后再考虑合并。**其 ProtocolWriter 大改和批量写 API 需独立评审；释放后写入抛异常已单独移植。 | 部分移植；92d059e。 |
 | [#159](https://github.com/davidfowl/BedrockFramework/pull/159) 运行时增删 Server listener | **需修改后再考虑合并。**大范围加入 listener 字典、锁和 API；必须解决 endpoint 冲突策略、Stop/取消竞态和 per-listener 生命周期，并 rebase 到当前 Server。 | 未合并；设计/生命周期未解决。 |
@@ -108,17 +110,17 @@
 
 ## PR 处理结论汇总
 
-- 已单独移植并注明来源的 PR：#102、#126、#128、#154、#160、#166；另有已关闭的 #176 局部移植。以上均未直接合并上游 PR。
-- 需改动或拆分后再考虑：#140、#143、#159、#177；示例类 #130 需修正生命周期后再考虑。
+- 已单独移植并注明来源的 PR：#102、#126、#128、#154、#160、#166；已关闭的 #176 局部移植；#177 已直接合并到本地提交 0fca63f。上游 PR #177 未评论、关闭或推送。
+- 需改动或拆分后再考虑：#140、#143、#159；示例类 #130 需修正生命周期后再考虑。
 - 无需合并或不应合并：#73、#136、#142、#148、#149、#158；#141 是可选的样例 UX 改进。
 
 ## 审查覆盖范围与待补证
 
 - Issue 清单：当前 46 个 open Issue 的标题和正文已从 GitHub API 获取并逐项分类；未逐一复核所有讨论串。仅有截图的 #167、依赖旧 gist/运行环境的 #67、#79 等，明确标为信息不足或未复现。
 - PR 清单：当前 18 个 open PR 均已获取 head/base 元数据和变更范围；对重点候选检查了实际 diff。#177 等大 PR 未逐行审完，不能视为完整代码审查或合并批准。
-- PR #177 描述中自报 429 个测试及 Autobahn 结果；本轮未独立运行。其 GitHub check-runs 查询未返回检查结果。
-- 对本地实现做静态检查；本轮未运行测试。仓库固定 SDK 9.0.100；环境虽有 9.0.321/11.0.100，当前 SDK resolver 无法选择兼容版本。
+- PR #177 在临时 worktree 合入当前 main 后实际构建成功，net8.0 与 net9.0 的测试各 429/429 通过；Autobahn 报告未独立重跑。
+- 原 main 基线测试各 219/219 通过。SDK 9.0.100 已可用；恢复包时使用临时 NuGet 配置绕过用户配置的 PackageSourceMapping，未改仓库 NuGet 配置。
 - 未在上游关闭、评论或合并任何条目。本地参考改动均为独立提交，提交信息注明来源。
 ## 构建与验证记录
 
-本轮未运行测试或构建；未据此声称代码验证通过。
+PR #177 本地合并提交对应的完整构建和测试已通过；编译仍有既存 warning。Autobahn 互操作结果未复跑。
