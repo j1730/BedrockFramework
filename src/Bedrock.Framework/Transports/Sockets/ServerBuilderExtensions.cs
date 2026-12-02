@@ -16,4 +16,13 @@ public static partial class ServerBuilderExtensions
     {
         return clientBuilder.UseConnectionFactory(new SocketConnectionFactory());
     }
+
+    public static ClientBuilder UseSockets(this ClientBuilder clientBuilder, Action<SocketConnectionOptions> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        var options = new SocketConnectionOptions();
+        configure(options);
+        return clientBuilder.UseConnectionFactory(new SocketConnectionFactory(options));
+    }
 }

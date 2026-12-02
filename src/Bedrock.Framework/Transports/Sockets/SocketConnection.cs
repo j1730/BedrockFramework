@@ -21,9 +21,10 @@ internal class SocketConnection : ConnectionContext, IConnectionInherentKeepAliv
     private readonly SocketSender _sender;
     private readonly SocketReceiver _receiver;
 
-    public SocketConnection(EndPoint endPoint)
+    public SocketConnection(EndPoint endPoint, bool noDelay = false)
     {
         _socket = new Socket(endPoint.AddressFamily, SocketType.Stream, DetermineProtocolType(endPoint));
+        _socket.NoDelay = noDelay;
         _endPoint = endPoint;
 
         _sender = new SocketSender(_socket, PipeScheduler.ThreadPool);
