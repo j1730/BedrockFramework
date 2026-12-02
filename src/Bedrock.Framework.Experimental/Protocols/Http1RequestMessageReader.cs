@@ -43,7 +43,9 @@ namespace Bedrock.Framework.Protocols
                     }
 
                     _httpRequestMessage.Method = new HttpMethod(Encoding.ASCII.GetString(method));
-                    _httpRequestMessage.RequestUri = new Uri(Encoding.ASCII.GetString(path), UriKind.Relative);
+                    // HTTP/1 request-target can be relative (origin-form) or absolute
+                    // (absolute-form), for example when using a proxy.
+                    _httpRequestMessage.RequestUri = new Uri(Encoding.ASCII.GetString(path), UriKind.RelativeOrAbsolute);
                     _httpRequestMessage.Version = new Version(1, 1);
                     // Version = Encoding.ASCII.GetString(version.IsSingleSegment ? version.FirstSpan : version.ToArray());
 
