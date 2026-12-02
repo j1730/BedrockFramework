@@ -12,6 +12,7 @@
 | Issue | 处理状态 | 本地改动 | 提交 |
 | --- | --- | --- | --- |
 | [#58](https://github.com/davidfowl/BedrockFramework/issues/58) | **已处理** | SocketConnectionOptions 增加 NoDelay 与可选 ConnectTimeout，并提供 UseSockets 配置重载；默认设置保持原有行为。 | 4823b02 |
+| [#150](https://github.com/davidfowl/BedrockFramework/issues/150) | **部分处理** | SocketSender/Receiver 释放 SocketAsyncEventArgs；ServerConnection 在连接结束时释放 closing CTS，并容忍 Shutdown 与释放竞态。未采纳缺少资源泄漏证据的 SemaphoreSlim 风格建议。 | 6b669b1 |
 | [#147](https://github.com/davidfowl/BedrockFramework/issues/147) | **已处理** | Server 生命周期串行化；停止后重置 listener、timer 和 shutdown signal，支持同一 Server 实例再次启动。参考 PR #148，按当前实现重写。 | df2eeb0 |
 | [#173](https://github.com/davidfowl/BedrockFramework/issues/173) | **部分处理** | 示例长度前缀协议拒绝负长度及超过配置上限的长度；默认上限 1 MiB。没有实现任意坏流自动重同步。 | 0f37a9e |
 
@@ -45,7 +46,7 @@
 | [#161](https://github.com/davidfowl/BedrockFramework/issues/161) MIDI realtime 消息交错 | 协议 parser 能力/用法问题，不是 transport 缺陷。 | 可在 MIDI 专用有状态 reader 中实现；通用 reader 可反复产出单条消息。未改框架接口。 |
 | [#156](https://github.com/davidfowl/BedrockFramework/issues/156) TLS no shared cipher | 所贴代码配置 Kestrel cipher suites，属于应用端 TLS 协商问题。 | 需要证书、协议版本、客户端支持等信息；无框架代码修复。 |
 | [#155](https://github.com/davidfowl/BedrockFramework/issues/155) 测试环境播种用户/角色 | ASP.NET Identity 模板/文档请求，与 Bedrock 网络库无关。 | 可由应用模板或指南解决；不在本仓库处理。 |
-| [#150](https://github.com/davidfowl/BedrockFramework/issues/150) 多项 Dispose 问题 | 代码审查项，包含少量资源清理建议和封装风格建议。 | 可逐项处理；TimerAwaitable 已被 PeriodicTimer 取代。SocketAsyncEventArgs 与 ServerConnection CTS 可补明确释放；SemaphoreSlim 无 unmanaged handle 使用证据，不能直接判为泄漏。未整体修复。 |
+| [#150](https://github.com/davidfowl/BedrockFramework/issues/150) 多项 Dispose 问题 | 代码审查项，包含少量资源清理建议和封装风格建议。 | 部分处理，提交 6b669b1：释放 SocketSender/Receiver 的 SocketAsyncEventArgs 和 ServerConnection closing CTS，并处理其释放竞态。SemaphoreSlim 无 unmanaged handle 使用证据，不按泄漏处理；其它建议逐项待审。 |
 | [#147](https://github.com/davidfowl/BedrockFramework/issues/147) Server Stop 后重启异常 | 当前 Server 的 timer、shutdown TCS 和 listener 生命周期均为一次性，属于真实缺陷。 | 已在 df2eeb0 修复：Start/Stop 串行执行，stop 完成后清空 listener 状态，下一轮重建 timer 和 shutdown signal；参考 PR #148 的重启需求但按现有实现重写。 |
 | [#138](https://github.com/davidfowl/BedrockFramework/issues/138) WebSocket 负载大于 125 字节断连 | 真实互操作缺陷。 | 已由 PR #177 原生协议/互操作测试覆盖并合入本地提交 0fca63f；net8.0/net9.0 各 429 项通过。上游 issue 仍需维护者关闭。 |
 | [#132](https://github.com/davidfowl/BedrockFramework/issues/132) Variable-size length-fielded framing | 新协议功能请求，不是当前协议解析缺陷。 | 可实现；PR #143 有实现，但 peer 长度缺少负数/上限/溢出保护，需修改和补边界测试后考虑合并。 |
@@ -121,9 +122,9 @@
 - Issue 清单：当前 46 个 open Issue 的标题和正文已从 GitHub API 获取并逐项分类；未逐一复核所有讨论串。仅有截图的 #167、依赖旧 gist/运行环境的 #67、#79 等，明确标为信息不足或未复现。
 - PR 清单：当前 18 个 open PR 均已获取 head/base 元数据和变更范围；对重点候选检查了实际 diff。#177 等大 PR 未逐行审完，不能视为完整代码审查或合并批准。
 - PR #177 在临时 worktree 合入当前 main 后实际构建成功，net8.0 与 net9.0 的测试各 429/429 通过；Autobahn 报告未独立重跑。
-- Issue #58/#147 的改动后完整测试通过：net8.0 和 net9.0 均为 429/429；现有编译警告仍存在。
+- Issue #58/#147/#150 的改动后完整测试通过：net8.0 和 net9.0 均为 429/429；现有编译警告仍存在。
 - 原 main 基线测试各 219/219 通过。SDK 9.0.100 已可用；恢复包时使用临时 NuGet 配置绕过用户配置的 PackageSourceMapping，未改仓库 NuGet 配置。
 - 未在上游关闭、评论或推送任何改动。PR #177 是合并到本地分支；其他 PR 仅作参考或局部移植。
 ## 构建与验证记录
 
-PR #177 本地合并及 Issue #58/#147 本地改动后的完整测试已通过；net8.0、net9.0 均为 429/429。编译仍有既存 warning；Autobahn 互操作结果未复跑。
+PR #177 本地合并及 Issue #58/#147/#150 本地改动后的完整测试已通过；net8.0、net9.0 均为 429/429。编译仍有既存 warning；Autobahn 互操作结果未复跑。
