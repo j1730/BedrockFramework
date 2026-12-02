@@ -15,7 +15,6 @@ namespace Bedrock.Framework;
 internal class SocketConnection : ConnectionContext, IConnectionInherentKeepAliveFeature
 {
     private readonly Socket _socket;
-    private volatile bool _aborted;
     private readonly EndPoint _endPoint;
     private IDuplexPipe _application;
     private readonly SocketSender _sender;
@@ -91,16 +90,8 @@ internal class SocketConnection : ConnectionContext, IConnectionInherentKeepAliv
             var receiveTask = DoReceive();
             var sendTask = DoSend();
 
-            // If the sending task completes then close the receive
-            // We don't need to do this in the other direction because the kestrel
-            // will trigger the output closing once the input is complete.
-            if (await Task.WhenAny(receiveTask, sendTask).ConfigureAwait(false) == sendTask)
-            {
-                // Tell the reader it's being aborted
-                _socket.Dispose();
-            }
-
-            // Now wait for both to complete
+            // The send side may complete before the receive side. Keep the socket
+            // open so TCP half-close can still receive the peer's response.
             await receiveTask;
             sendError = await sendTask;
 
@@ -137,18 +128,12 @@ internal class SocketConnection : ConnectionContext, IConnectionInherentKeepAliv
                                          ex.SocketErrorCode == SocketError.Interrupted ||
                                          ex.SocketErrorCode == SocketError.InvalidArgument)
         {
-            if (!_aborted)
-            {
-                // Calling Dispose after ReceiveAsync can cause an "InvalidArgument" error on *nix.
-                error = new ConnectionAbortedException();
-            }
+            // Calling Dispose after ReceiveAsync can cause an "InvalidArgument" error on *nix.
+            error = new ConnectionAbortedException();
         }
         catch (ObjectDisposedException)
         {
-            if (!_aborted)
-            {
-                error = new ConnectionAbortedException();
-            }
+            error = new ConnectionAbortedException();
         }
         catch (IOException ex)
         {
@@ -160,11 +145,6 @@ internal class SocketConnection : ConnectionContext, IConnectionInherentKeepAliv
         }
         finally
         {
-            if (_aborted)
-            {
-                error ??= new ConnectionAbortedException();
-            }
-
             await _application.Output.CompleteAsync(error).ConfigureAwait(false);
         }
     }
@@ -228,8 +208,18 @@ internal class SocketConnection : ConnectionContext, IConnectionInherentKeepAliv
         }
         finally
         {
-            _aborted = true;
-            _socket.Shutdown(SocketShutdown.Both);
+            try
+            {
+                _socket.Shutdown(SocketShutdown.Send);
+            }
+            catch (SocketException)
+            {
+                // The peer may have already closed or reset the connection.
+            }
+            catch (ObjectDisposedException)
+            {
+                // The connection may have been disposed while the send loop was ending.
+            }
         }
 
         return error;
