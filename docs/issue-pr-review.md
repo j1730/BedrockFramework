@@ -5,15 +5,18 @@
 本地仓库：`j1730/BedrockFramework`，分支 `main`
 清单基数：上游页面显示 46 个 open issues、18 个 open pull requests。GitHub 列表/API 在本次环境中有部分页面无法读取；以下区分“正文/讨论已读”和“仅清单标题筛查”，不把标题筛查说成完整技术审查。条目状态可能在盘点后变化。
 
-## 本地处理记录
+## 处理状态索引：已处理的 Issue 和 PR
 
 | 参考 | 处理 | 说明 |
 | --- | --- | --- |
 | [Issue #173](https://github.com/davidfowl/BedrockFramework/issues/173) | 部分修复 | 示例长度前缀协议拒绝负长度及超过上限的长度；默认上限 1 MiB。提交 `0f37a9e`。 |
 | [PR #176](https://github.com/davidfowl/BedrockFramework/pull/176) | 移植部分修复，未合并 PR | 为 `MemoryEndPoint` 补 ordinal 相等语义，并将取消令牌传给 Socket connect；未拆分 transports 包。提交 `b45faf0`。 |
 | [PR #160](https://github.com/davidfowl/BedrockFramework/pull/160) | 部分修复，未合并 PR | 已释放的 `ProtocolWriter` 写入时抛出 `ObjectDisposedException`。提交 `92d059e`。 |
+| [PR #154](https://github.com/davidfowl/BedrockFramework/pull/154) | 参考并适配，未合并原 PR | HTTP/1 reader 接受 relative/absolute request-target；采用 `UriKind.RelativeOrAbsolute`，未照搬首字符判断。提交 `4cf03f1`。 |
+| [PR #166](https://github.com/davidfowl/BedrockFramework/pull/166) | 移植单行修复，未合并原 PR | ProtocolReader 仅在缓存非空时调用 message parser。提交 `aa89f0b`。 |
+| [PR #102](https://github.com/davidfowl/BedrockFramework/pull/102) | 参考并移植锁修复，未合并原 PR | Memcached 命令在完成 key 编码/请求构造后获取 Semaphore，避免构造异常遗留锁。提交 `79ccc61`。 |
 
-以上每项分别提交，提交信息均包含参考 Issue/PR。此次审查文档单独提交。
+Issue #173 为部分处理；其余改动来自对应 PR 的参考或部分移植。以上代码改动均独立提交，提交信息注明对应来源。没有直接合并任何上游 PR，也没有在上游仓库关闭、评论或推送改动。其余已审查但未采纳的条目不代表已处理。
 
 ## 46 个开放 Issue
 
