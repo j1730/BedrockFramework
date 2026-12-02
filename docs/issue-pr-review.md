@@ -13,6 +13,7 @@
 | Issue | 处理状态 | 本地改动 | 提交 |
 | --- | --- | --- | --- |
 | [#58](https://github.com/davidfowl/BedrockFramework/issues/58) | **已处理** | SocketConnectionOptions 增加 NoDelay 与可选 ConnectTimeout，并提供 UseSockets 配置重载；默认设置保持原有行为。 | 4823b02 |
+| [#61](https://github.com/davidfowl/BedrockFramework/issues/61) | **现行实现已覆盖** | 当前 SocketConnection 使用 await Socket.ConnectAsync(endpoint, cancellationToken)，捕获失败后清理 socket 并重新抛出；Client.ConnectAsync 也 await factory，旧 EndConnect APM 回调路径不存在。此行为随 PR #176 的适配提交 b45faf0 在本地已有；未重放公网连接超时。 | b45faf0 |
 | [#79](https://github.com/davidfowl/BedrockFramework/issues/79) | **已处理** | 修复客户端本地发送完成时过早 Dispose 整个 Socket 的问题；改为只 shutdown 发送方向，让接收方向继续读取对端响应。TCP echo 半关闭回归测试通过。 | 62c6fda |
 | [#127](https://github.com/davidfowl/BedrockFramework/issues/127) | **样例已补充** | 自定义协议客户端输入 `c` 时调用 Abort 硬断开；EOF 正常退出，reader/writer 通过 await using 释放。 | 2711f77 |
 | [#132](https://github.com/davidfowl/BedrockFramework/issues/132) | **已实现核心功能** | Experimental 新增可变长度 header framing reader/writer，默认最大 payload 1 MiB；拒绝负数、超限和长度不匹配。参考 PR #143 的 API 方向但未合并原 PR。 | af0e6ab |
@@ -80,7 +81,7 @@
 | [#69](https://github.com/davidfowl/BedrockFramework/issues/69) SequenceReader parser overload | API/性能提案，不是功能缺陷。 | 可用兼容 overload/新接口实现；需维持现有 IMessageReader 实现兼容并证明性能收益，未实现。 |
 | [#67](https://github.com/davidfowl/BedrockFramework/issues/67) Http1 reader examined/consumed 异常 | 历史 parser 缺陷报告；维护者在 Issue 中记录了 Http1ResponseMessageReader 的 SequenceReader.EndPositionNotReached 异常。 | 当前相关解析路径已修复：request/response 起始行与跨 segment header name 使用 ReadOnlySequence；037a6cc 的逐字节分段测试覆盖 request/response。ProtocolReader 当前 consumed/examined 推进关系有效；原 gist 未重放。 |
 | [#62](https://github.com/davidfowl/BedrockFramework/issues/62) WebSocketProtocol API 设计 | 原始需求是实现并讨论 WebSocket message/stream API，不是单点 bug。 | PR #177 的原生 message/session API 已合入本地；此前 adapter 仍可用。上游 issue 未关闭。 |
-| [#61](https://github.com/davidfowl/BedrockFramework/issues/61) ConnectAsync 未观察到任务异常 | 历史客户端超时异常报告，旧栈来自 APM Socket.EndConnect。 | 当前已改为 await Socket.ConnectAsync 并传 cancellation token，旧异常路径不存在；判断为很可能已解决，尚未重放原场景。 |
+| [#61](https://github.com/davidfowl/BedrockFramework/issues/61) ConnectAsync 未观察到任务异常 | 历史客户端超时异常报告，栈来自 APM Socket.EndConnect。 | 现行实现已覆盖：Socket.ConnectAsync 由 StartAsync await 并传入调用方 token；失败时 dispose socket 后重新抛出，Client.ConnectAsync 再 await factory。原 EndConnect APM 栈不存在；原公网 timeout 未重放。相关现行行为已在提交 b45faf0（参考 PR #176）中。 |
 | [#60](https://github.com/davidfowl/BedrockFramework/issues/60) 启用 Nullable Reference Types | 质量/可维护性提案；当前 csproj 未启用 NRT。 | 可解决，但需逐项目处理 nullable warnings 和 API 注解；尚未处理。 |
 | [#58](https://github.com/davidfowl/BedrockFramework/issues/58) NoDelay 和连接超时配置 | 客户端 Socket 配置能力缺口。 | 已增加 SocketConnectionOptions.NoDelay 和可选 ConnectTimeout，并添加 UseSockets 配置重载；null/Infinite 表示不启用超时，默认值保持兼容。见处理索引。 |
 | [#49](https://github.com/davidfowl/BedrockFramework/issues/49) MVP 里程碑清单 | 项目路线清单，不是一个独立缺陷。 | 多个子项已在 Experimental 存在，完成度分别见 #41/#42/#38/#40；本条不单独修复。 |
