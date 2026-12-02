@@ -12,6 +12,7 @@
 | Issue | 处理状态 | 本地改动 | 提交 |
 | --- | --- | --- | --- |
 | [#58](https://github.com/davidfowl/BedrockFramework/issues/58) | **已处理** | SocketConnectionOptions 增加 NoDelay 与可选 ConnectTimeout，并提供 UseSockets 配置重载；默认设置保持原有行为。 | 4823b02 |
+| [#132](https://github.com/davidfowl/BedrockFramework/issues/132) | **已实现核心功能** | Experimental 新增可变长度 header framing reader/writer，默认最大 payload 1 MiB；拒绝负数、超限和长度不匹配。参考 PR #143 的 API 方向但未合并原 PR。 | af0e6ab |
 | [#67](https://github.com/davidfowl/BedrockFramework/issues/67) | **部分处理** | HTTP/1 request/response start-line 改用 ReadOnlySequence 分隔符解析，避免 CRLF/字段跨 segment 时触发 EndPositionNotReached。未重放原 gist，缺少针对该场景的回归测试。 | 6656ece |
 | [#150](https://github.com/davidfowl/BedrockFramework/issues/150) | **部分处理** | SocketSender/Receiver 释放 SocketAsyncEventArgs；ServerConnection 在连接结束时释放 closing CTS，并容忍 Shutdown 与释放竞态。未采纳缺少资源泄漏证据的 SemaphoreSlim 风格建议。 | 6b669b1 |
 | [#147](https://github.com/davidfowl/BedrockFramework/issues/147) | **已处理** | Server 生命周期串行化；停止后重置 listener、timer 和 shutdown signal，支持同一 Server 实例再次启动。参考 PR #148，按当前实现重写。 | df2eeb0 |
@@ -25,6 +26,7 @@
 | [#126](https://github.com/davidfowl/BedrockFramework/pull/126) | **移植；未合并原 PR** | 客户端示例退出时释放本地创建的 LoggerFactory。 | 4cc3b2e |
 | [#128](https://github.com/davidfowl/BedrockFramework/pull/128) | **移植；未合并原 PR** | 客户端示例显示 RemoteEndPoint，而非本地临时端口。 | d213741 |
 | [#141](https://github.com/davidfowl/BedrockFramework/pull/141) | **适配并移植；未合并原 PR** | 客户端样例每次选择后重新绘制菜单；输出重定向时跳过 Console.Clear。 | b4f6cb1 |
+| [#143](https://github.com/davidfowl/BedrockFramework/pull/143) | **核心协议已修改后移植；未合并原 PR** | 实现变量长度 header framing，并加入负数/上限/header-payload 一致性检查和边界测试；未移植其示例及 benchmark。 | af0e6ab |
 | [#148](https://github.com/davidfowl/BedrockFramework/pull/148) | **参考并按当前 Server 实现重写；未合并原 PR** | 其重启修复针对已移除的 TimerAwaitable；保留重启目标，改造 PeriodicTimer、shutdown signal 和 listener 生命周期。 | df2eeb0 |
 | [#154](https://github.com/davidfowl/BedrockFramework/pull/154) | **参考并适配；未合并原 PR** | HTTP/1 reader 接受 relative/absolute request-target；采用 RelativeOrAbsolute，不照搬首字符判断。 | 4cf03f1 |
 | [#160](https://github.com/davidfowl/BedrockFramework/pull/160) | **部分移植；未合并原 PR** | 已释放的 ProtocolWriter 写入时抛出 ObjectDisposedException。 | 92d059e |
@@ -51,7 +53,7 @@
 | [#150](https://github.com/davidfowl/BedrockFramework/issues/150) 多项 Dispose 问题 | 代码审查项，包含少量资源清理建议和封装风格建议。 | 部分处理，提交 6b669b1：释放 SocketSender/Receiver 的 SocketAsyncEventArgs 和 ServerConnection closing CTS，并处理其释放竞态。SemaphoreSlim 无 unmanaged handle 使用证据，不按泄漏处理；其它建议逐项待审。 |
 | [#147](https://github.com/davidfowl/BedrockFramework/issues/147) Server Stop 后重启异常 | 当前 Server 的 timer、shutdown TCS 和 listener 生命周期均为一次性，属于真实缺陷。 | 已在 df2eeb0 修复：Start/Stop 串行执行，stop 完成后清空 listener 状态，下一轮重建 timer 和 shutdown signal；参考 PR #148 的重启需求但按现有实现重写。 |
 | [#138](https://github.com/davidfowl/BedrockFramework/issues/138) WebSocket 负载大于 125 字节断连 | 真实互操作缺陷。 | 已由 PR #177 原生协议/互操作测试覆盖并合入本地提交 0fca63f；net8.0/net9.0 各 429 项通过。上游 issue 仍需维护者关闭。 |
-| [#132](https://github.com/davidfowl/BedrockFramework/issues/132) Variable-size length-fielded framing | 新协议功能请求，不是当前协议解析缺陷。 | 可实现；PR #143 有实现，但 peer 长度缺少负数/上限/溢出保护，需修改和补边界测试后考虑合并。 |
+| [#132](https://github.com/davidfowl/BedrockFramework/issues/132) Variable-size length-fielded framing | 新协议功能请求，不是当前协议解析缺陷。 | 已实现于 Experimental，提交 af0e6ab：header parser 可消费多 segment，最大 payload 默认 1 MiB，拒绝负长度/超上限并用 long 计算总帧长；writer 检查 header 大小和 payload 长度一致。 |
 | [#127](https://github.com/davidfowl/BedrockFramework/issues/127) 如何断开客户端 | 使用咨询，不是框架缺陷。 | ConnectionContext.Abort/Dispose 可断开；优雅关闭由应用协议定义。PR #130 给出样例方向，未并入。 |
 | [#113](https://github.com/davidfowl/BedrockFramework/issues/113) Stateless authentication cookies | 应用层认证/授权功能提案，不属于通用 transport。 | 可作为独立协议/中间件；本仓库不实现。 |
 | [#110](https://github.com/davidfowl/BedrockFramework/issues/110) 自动重连放在哪层 | 架构咨询，不是缺陷。 | 应由具体 client/protocol 管理重试和会话状态；transport 透明重连会改变连接语义。无需框架改动。 |
@@ -100,7 +102,7 @@
 | [#154](https://github.com/davidfowl/BedrockFramework/pull/154) URI relative 检查 | **修改后合并该修复即可。**PR 仅改 reader 一处；本地改为 RelativeOrAbsolute，比按首字符 / 判断覆盖面更完整。 | 已适配；4cf03f1。 |
 | [#149](https://github.com/davidfowl/BedrockFramework/pull/149) comparison type | **不建议合并。**Host 字符串比较指定 Ordinal 与 string.Equals 默认语义相同；PR 还夹带 editorconfig 和 solution 改动。 | 无改动。 |
 | [#148](https://github.com/davidfowl/BedrockFramework/pull/148) Server restart timer fix | **不能直接合并；已按现有 Server 重写其核心目标。**补丁针对旧 TimerAwaitable；本地实现重建 PeriodicTimer/shutdown signal、清空 listener，并串行化 Start/Stop。 | 已参考并适配到本地提交 df2eeb0；未合并原 PR。 |
-| [#143](https://github.com/davidfowl/BedrockFramework/pull/143) Variable Size Length Fielded Protocol | **修改后再考虑合并。**协议实现没有验证负数/最大 payload 长度及长度计算溢出；先明确 header 契约并补充异常输入测试。 | 未合并；关联 Issue #132。 |
+| [#143](https://github.com/davidfowl/BedrockFramework/pull/143) Variable Size Length Fielded Protocol | **核心协议可采用；已修改后移植。**加入最大 payload 配置、负数/超限拒绝、long 帧长计算、writer 长度一致性校验及分段/异常长度测试。未照搬示例和 benchmark 项目。 | 核心已移植到本地提交 af0e6ab；原 PR 未合并，关联 Issue #132。 |
 | [#142](https://github.com/davidfowl/BedrockFramework/pull/142) LoggingStream 优化 | **修改后再考虑合并，当前不采纳。**对象池必须 finally 归还；公开内部类型、引入依赖和性能收益均需论证。 | 未合并。 |
 | [#141](https://github.com/davidfowl/BedrockFramework/pull/141) 客户端示例菜单 UX | **可移植；已适配。**选择样例后重新显示菜单并纠正文案；输出重定向时不清屏。 | 已适配并构建通过；b4f6cb1。未合并原 PR。 |
 | [#140](https://github.com/davidfowl/BedrockFramework/pull/140) Protocol cancel/complete API | **修改后再考虑合并。**需统一 CompleteAsync 与 DisposeAsync 是否完成底层 Pipe、重复调用/并发写入和取消状态语义。 | 未合并；需要 API 语义及测试。 |
@@ -111,12 +113,12 @@
 | [#102](https://github.com/davidfowl/BedrockFramework/pull/102) Memcached semaphore 清理 | **可直接移植核心调整。**在命令执行入口统一获取锁，避免请求构造失败后锁未释放；没有合入其它格式化改动。 | 已移植；79ccc61。 |
 | [#73](https://github.com/davidfowl/BedrockFramework/pull/73) WIP WebSocket protocol | **不合并。**PR 自述关闭握手、UTF-8 验证和完整测试未完成；被新 PR #177 的方案取代，后者仍需审查。 | 未合并。 |
 
-结论：已在本地参考/移植 #102、#126、#128、#141、#148、#154、#160、#166；历史 PR #176 也只移植了部分修复；PR #177 已直接合并到本地分支。其余条目按上表修改、拆分、验证或暂不合并。
+结论：已在本地参考/移植 #102、#126、#128、#141、#143、#148、#154、#160、#166；历史 PR #176 也只移植了部分修复；PR #177 已直接合并到本地分支。其余条目按上表修改、拆分、验证或暂不合并。
 
 ## PR 处理结论汇总
 
-- 已单独移植并注明来源的 PR：#102、#126、#128、#141、#148、#154、#160、#166；已关闭的 #176 局部移植；#177 已直接合并到本地提交 0fca63f。上游未评论、关闭或推送改动。
-- 需改动或拆分后再考虑：#140、#143、#159；示例类 #130 需修正生命周期后再考虑。
+- 已单独移植并注明来源的 PR：#102、#126、#128、#141、#143、#148、#154、#160、#166；已关闭的 #176 局部移植；#177 已直接合并到本地提交 0fca63f。上游未评论、关闭或推送改动。
+- 需改动或拆分后再考虑：#140、#159；示例类 #130 需修正生命周期后再考虑。
 - 无需合并或不应合并：#73、#136、#142、#149、#158；#148 的目标已本地适配，无需合并其旧实现。
 
 ## 审查覆盖范围与待补证
@@ -124,10 +126,10 @@
 - Issue 清单：当前 46 个 open Issue 的标题和正文已从 GitHub API 获取并逐项分类；未逐一复核所有讨论串。仅有截图的 #167 和依赖旧 gist/运行环境的 #79 等，明确标为信息不足或未复现；#67 已检查原 issue 讨论但未重放 gist。
 - PR 清单：当前 18 个 open PR 均已获取 head/base 元数据和变更范围；对重点候选检查了实际 diff。#177 等大 PR 未逐行审完，不能视为完整代码审查或合并批准。
 - PR #177 在临时 worktree 合入当前 main 后实际构建成功，net8.0 与 net9.0 的测试各 429/429 通过；Autobahn 报告未独立重跑。
-- Issue #58/#67/#147/#150 的改动后完整测试通过：net8.0 和 net9.0 均为 429/429。#67 的目标跨 segment 场景未由现有套件专项覆盖；现有编译警告仍存在。
+- Issue #58/#67/#132/#147/#150 的改动后完整测试通过：net8.0 和 net9.0 均为 435/435。#67 的目标跨 segment 场景未由现有套件专项覆盖；#132 新增的 framing 边界用例包含在此结果中；现有编译警告仍存在。
 - PR #141 适配后的 ClientApplication 项目构建通过，net8.0/net9.0 均无错误；仓库既存 warning 仍存在。
 - 原 main 基线测试各 219/219 通过。SDK 9.0.100 已可用；恢复包时使用临时 NuGet 配置绕过用户配置的 PackageSourceMapping，未改仓库 NuGet 配置。
 - 未在上游关闭、评论或推送任何改动。PR #177 是合并到本地分支；其他 PR 仅作参考或局部移植。
 ## 构建与验证记录
 
-PR #177 本地合并及 Issue #58/#67/#147/#150 本地改动后的完整测试已通过；net8.0、net9.0 均为 429/429。#67 尚未重放专用 reproducer；编译仍有既存 warning；Autobahn 互操作结果未复跑。
+PR #177 本地合并及 Issue #58/#67/#132/#147/#150 本地改动后的完整测试已通过；net8.0、net9.0 均为 435/435。#67 尚未重放专用 reproducer；编译仍有既存 warning；Autobahn 互操作结果未复跑。
