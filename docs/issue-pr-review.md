@@ -24,6 +24,7 @@
 | [#102](https://github.com/davidfowl/BedrockFramework/pull/102) | **参考并移植局部修复；未合并原 PR** | Memcached 命令完成 key 编码/请求构造后才获取 Semaphore，避免构造异常遗留锁。 | 79ccc61 |
 | [#126](https://github.com/davidfowl/BedrockFramework/pull/126) | **移植；未合并原 PR** | 客户端示例退出时释放本地创建的 LoggerFactory。 | 4cc3b2e |
 | [#128](https://github.com/davidfowl/BedrockFramework/pull/128) | **移植；未合并原 PR** | 客户端示例显示 RemoteEndPoint，而非本地临时端口。 | d213741 |
+| [#141](https://github.com/davidfowl/BedrockFramework/pull/141) | **适配并移植；未合并原 PR** | 客户端样例每次选择后重新绘制菜单；输出重定向时跳过 Console.Clear。 | b4f6cb1 |
 | [#148](https://github.com/davidfowl/BedrockFramework/pull/148) | **参考并按当前 Server 实现重写；未合并原 PR** | 其重启修复针对已移除的 TimerAwaitable；保留重启目标，改造 PeriodicTimer、shutdown signal 和 listener 生命周期。 | df2eeb0 |
 | [#154](https://github.com/davidfowl/BedrockFramework/pull/154) | **参考并适配；未合并原 PR** | HTTP/1 reader 接受 relative/absolute request-target；采用 RelativeOrAbsolute，不照搬首字符判断。 | 4cf03f1 |
 | [#160](https://github.com/davidfowl/BedrockFramework/pull/160) | **部分移植；未合并原 PR** | 已释放的 ProtocolWriter 写入时抛出 ObjectDisposedException。 | 92d059e |
@@ -101,7 +102,7 @@
 | [#148](https://github.com/davidfowl/BedrockFramework/pull/148) Server restart timer fix | **不能直接合并；已按现有 Server 重写其核心目标。**补丁针对旧 TimerAwaitable；本地实现重建 PeriodicTimer/shutdown signal、清空 listener，并串行化 Start/Stop。 | 已参考并适配到本地提交 df2eeb0；未合并原 PR。 |
 | [#143](https://github.com/davidfowl/BedrockFramework/pull/143) Variable Size Length Fielded Protocol | **修改后再考虑合并。**协议实现没有验证负数/最大 payload 长度及长度计算溢出；先明确 header 契约并补充异常输入测试。 | 未合并；关联 Issue #132。 |
 | [#142](https://github.com/davidfowl/BedrockFramework/pull/142) LoggingStream 优化 | **修改后再考虑合并，当前不采纳。**对象池必须 finally 归还；公开内部类型、引入依赖和性能收益均需论证。 | 未合并。 |
-| [#141](https://github.com/davidfowl/BedrockFramework/pull/141) 客户端示例菜单 UX | **可以按需移植后合并，但不是核心修复。**改菜单重绘和拼写；Console.Clear 应考虑重定向运行。 | 未移植。 |
+| [#141](https://github.com/davidfowl/BedrockFramework/pull/141) 客户端示例菜单 UX | **可移植；已适配。**选择样例后重新显示菜单并纠正文案；输出重定向时不清屏。 | 已适配并构建通过；b4f6cb1。未合并原 PR。 |
 | [#140](https://github.com/davidfowl/BedrockFramework/pull/140) Protocol cancel/complete API | **修改后再考虑合并。**需统一 CompleteAsync 与 DisposeAsync 是否完成底层 Pipe、重复调用/并发写入和取消状态语义。 | 未合并；需要 API 语义及测试。 |
 | [#136](https://github.com/davidfowl/BedrockFramework/pull/136) UDP client sample | **不合并为现有 transport。**它添加独立 UDP 示例，不提供完整 datagram connection abstraction，不能解决 #83 的抽象需求。 | 未合并。 |
 | [#130](https://github.com/davidfowl/BedrockFramework/pull/130) 自定义协议断开示例 | **修改后可合并为样例。**需区分 Abort 硬断开与协议优雅关闭，移除重复 dispose 并处理 Console.ReadLine 返回 null。 | 未移植；关联 #127。 |
@@ -110,20 +111,21 @@
 | [#102](https://github.com/davidfowl/BedrockFramework/pull/102) Memcached semaphore 清理 | **可直接移植核心调整。**在命令执行入口统一获取锁，避免请求构造失败后锁未释放；没有合入其它格式化改动。 | 已移植；79ccc61。 |
 | [#73](https://github.com/davidfowl/BedrockFramework/pull/73) WIP WebSocket protocol | **不合并。**PR 自述关闭握手、UTF-8 验证和完整测试未完成；被新 PR #177 的方案取代，后者仍需审查。 | 未合并。 |
 
-结论：已在本地参考/移植 #102、#126、#128、#148、#154、#160、#166；历史 PR #176 也只移植了部分修复；PR #177 已直接合并到本地分支。#141 可选样例体验改进，其余条目按上表修改、拆分、验证或暂不合并。
+结论：已在本地参考/移植 #102、#126、#128、#141、#148、#154、#160、#166；历史 PR #176 也只移植了部分修复；PR #177 已直接合并到本地分支。其余条目按上表修改、拆分、验证或暂不合并。
 
 ## PR 处理结论汇总
 
-- 已单独移植并注明来源的 PR：#102、#126、#128、#148、#154、#160、#166；已关闭的 #176 局部移植；#177 已直接合并到本地提交 0fca63f。上游未评论、关闭或推送改动。
+- 已单独移植并注明来源的 PR：#102、#126、#128、#141、#148、#154、#160、#166；已关闭的 #176 局部移植；#177 已直接合并到本地提交 0fca63f。上游未评论、关闭或推送改动。
 - 需改动或拆分后再考虑：#140、#143、#159；示例类 #130 需修正生命周期后再考虑。
-- 无需合并或不应合并：#73、#136、#142、#149、#158；#148 的目标已本地适配，无需合并其旧实现；#141 是可选的样例 UX 改进。
+- 无需合并或不应合并：#73、#136、#142、#149、#158；#148 的目标已本地适配，无需合并其旧实现。
 
 ## 审查覆盖范围与待补证
 
-- Issue 清单：当前 46 个 open Issue 的标题和正文已从 GitHub API 获取并逐项分类；未逐一复核所有讨论串。仅有截图的 #167、依赖旧 gist/运行环境的 #67、#79 等，明确标为信息不足或未复现。
+- Issue 清单：当前 46 个 open Issue 的标题和正文已从 GitHub API 获取并逐项分类；未逐一复核所有讨论串。仅有截图的 #167 和依赖旧 gist/运行环境的 #79 等，明确标为信息不足或未复现；#67 已检查原 issue 讨论但未重放 gist。
 - PR 清单：当前 18 个 open PR 均已获取 head/base 元数据和变更范围；对重点候选检查了实际 diff。#177 等大 PR 未逐行审完，不能视为完整代码审查或合并批准。
 - PR #177 在临时 worktree 合入当前 main 后实际构建成功，net8.0 与 net9.0 的测试各 429/429 通过；Autobahn 报告未独立重跑。
 - Issue #58/#67/#147/#150 的改动后完整测试通过：net8.0 和 net9.0 均为 429/429。#67 的目标跨 segment 场景未由现有套件专项覆盖；现有编译警告仍存在。
+- PR #141 适配后的 ClientApplication 项目构建通过，net8.0/net9.0 均无错误；仓库既存 warning 仍存在。
 - 原 main 基线测试各 219/219 通过。SDK 9.0.100 已可用；恢复包时使用临时 NuGet 配置绕过用户配置的 PackageSourceMapping，未改仓库 NuGet 配置。
 - 未在上游关闭、评论或推送任何改动。PR #177 是合并到本地分支；其他 PR 仅作参考或局部移植。
 ## 构建与验证记录
