@@ -12,6 +12,7 @@
 | Issue | 处理状态 | 本地改动 | 提交 |
 | --- | --- | --- | --- |
 | [#58](https://github.com/davidfowl/BedrockFramework/issues/58) | **已处理** | SocketConnectionOptions 增加 NoDelay 与可选 ConnectTimeout，并提供 UseSockets 配置重载；默认设置保持原有行为。 | 4823b02 |
+| [#79](https://github.com/davidfowl/BedrockFramework/issues/79) | **已处理** | 修复客户端本地发送完成时过早 Dispose 整个 Socket 的问题；改为只 shutdown 发送方向，让接收方向继续读取对端响应。TCP echo 半关闭回归测试通过。 | 62c6fda |
 | [#127](https://github.com/davidfowl/BedrockFramework/issues/127) | **样例已补充** | 自定义协议客户端输入 `c` 时调用 Abort 硬断开；EOF 正常退出，reader/writer 通过 await using 释放。 | 2711f77 |
 | [#132](https://github.com/davidfowl/BedrockFramework/issues/132) | **已实现核心功能** | Experimental 新增可变长度 header framing reader/writer，默认最大 payload 1 MiB；拒绝负数、超限和长度不匹配。参考 PR #143 的 API 方向但未合并原 PR。 | af0e6ab |
 | [#67](https://github.com/davidfowl/BedrockFramework/issues/67) | **现行解析路径已修复** | Request/response start-line 和跨 segment 的 header name 改用 ReadOnlySequence 解析；新增逐字节分段回归用例。原 gist 未重放。 | 6656ece, 037a6cc |
@@ -73,7 +74,7 @@
 | [#86](https://github.com/davidfowl/BedrockFramework/issues/86) SerialPort transport | 新 transport 功能请求。 | 可单独封装串口，但串口读写/断连语义未必等同 TCP stream；需独立设计，尚无实现。 |
 | [#85](https://github.com/davidfowl/BedrockFramework/issues/85) 统计自定义协议收发字节 | 使用/观测能力咨询，不是已有功能故障。 | 可通过计数 Pipe 或连接 middleware 实现；目前没有通用计数 middleware，未添加。 |
 | [#83](https://github.com/davidfowl/BedrockFramework/issues/83) UDP transport | 新 transport 功能请求。 | 可做，但 datagram、多 peer、丢包语义不同于当前单连接 byte stream；应新建独立抽象，未实现。 |
-| [#79](https://github.com/davidfowl/BedrockFramework/issues/79) 客户端 ThrowLatchedException | 有 reproducer 链接的连接异常报告；维护者标注为 #19 重复项。 | 可重测，但原 gist 使用 2020 年 Bedrock 快照，当前 Socket/连接实现已演进；本轮未重放，不能判为现行缺陷。 |
+| [#79](https://github.com/davidfowl/BedrockFramework/issues/79) 客户端 ThrowLatchedException | 有 reproducer 链接的连接异常报告；维护者标注为 #19 重复项。 | 现行代码确认存在半关闭缺陷并已修复，提交 62c6fda：客户端 Output 完成时只关闭 Socket.Send，保持 receive loop 等待服务端 echo 和 FIN。新增本地 TCP echo 测试覆盖分段写、完成输出和读完整响应；没有复跑旧 gist 的 Kestrel 外壳。 |
 | [#77](https://github.com/davidfowl/BedrockFramework/issues/77) TechEmpower HTTP benchmark entry | benchmark 集成任务，不是库缺陷。 | HTTP 栈稳定后可加外部 benchmark 项目；目前未处理。 |
 | [#69](https://github.com/davidfowl/BedrockFramework/issues/69) SequenceReader parser overload | API/性能提案，不是功能缺陷。 | 可用兼容 overload/新接口实现；需维持现有 IMessageReader 实现兼容并证明性能收益，未实现。 |
 | [#67](https://github.com/davidfowl/BedrockFramework/issues/67) Http1 reader examined/consumed 异常 | 历史 parser 缺陷报告；维护者在 Issue 中记录了 Http1ResponseMessageReader 的 SequenceReader.EndPositionNotReached 异常。 | 当前相关解析路径已修复：request/response 起始行与跨 segment header name 使用 ReadOnlySequence；037a6cc 的逐字节分段测试覆盖 request/response。ProtocolReader 当前 consumed/examined 推进关系有效；原 gist 未重放。 |
@@ -128,11 +129,11 @@
 - Issue 清单：当前 46 个 open Issue 的标题和正文已从 GitHub API 获取并逐项分类；未逐一复核所有讨论串。仅有截图的 #167 和依赖旧 gist/运行环境的 #79 等，明确标为信息不足或未复现；#67 已检查原 issue 讨论但未重放 gist。
 - PR 清单：当前 18 个 open PR 均已获取 head/base 元数据和变更范围；对重点候选检查了实际 diff。#177 等大 PR 未逐行审完，不能视为完整代码审查或合并批准。
 - PR #177 在临时 worktree 合入当前 main 后实际构建成功，net8.0 与 net9.0 的测试各 429/429 通过；Autobahn 报告未独立重跑。
-- Issue #58/#67/#132/#147/#150 的改动后完整测试通过：net8.0 和 net9.0 均为 437/437。#67 新增逐字节分段的 HTTP/1 request/response 用例；#132 的 framing 边界用例也包含在此结果中；现有编译警告仍存在。
+- Issue #58/#67/#79/#132/#147/#150 的改动后完整测试通过：net8.0 和 net9.0 均为 438/438。#67 新增逐字节分段的 HTTP/1 request/response 用例；#79 新增 TCP echo 半关闭用例；#132 的 framing 边界用例也包含在此结果中；现有编译警告仍存在。
 - PR #141 适配后的 ClientApplication 项目构建通过，net8.0/net9.0 均无错误；仓库既存 warning 仍存在。
 - PR #130 自定义协议客户端样例适配后 ClientApplication 构建通过，net8.0/net9.0 均无错误。
 - 原 main 基线测试各 219/219 通过。SDK 9.0.100 已可用；恢复包时使用临时 NuGet 配置绕过用户配置的 PackageSourceMapping，未改仓库 NuGet 配置。
 - 未在上游关闭、评论或推送任何改动。PR #177 是合并到本地分支；其他 PR 仅作参考或局部移植。
 ## 构建与验证记录
 
-PR #177 本地合并及 Issue #58/#67/#132/#147/#150 本地改动后的完整测试已通过；net8.0、net9.0 均为 437/437。#67 的旧 gist 尚未重放；编译仍有既存 warning；Autobahn 互操作结果未复跑。
+PR #177 本地合并及 Issue #58/#67/#79/#132/#147/#150 本地改动后的完整测试已通过；net8.0、net9.0 均为 438/438。#67 的旧 gist 和 #79 的原始 Kestrel 外壳尚未重放；编译仍有既存 warning；Autobahn 互操作结果未复跑。
