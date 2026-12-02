@@ -100,7 +100,7 @@
 | --- | --- | --- |
 | [#177](https://github.com/davidfowl/BedrockFramework/pull/177) WebSocket native protocol / compression / HTTP2 / Blazor | **可合并，已直接合入本地。**临时 worktree 在当前 main 上无冲突；restore/build 成功，完整测试在 net8.0 和 net9.0 各 429/429 通过。PR 描述中的 Autobahn 结果未独立复跑。 | 已合并到本地提交 0fca63f；上游 PR 未操作。 |
 | [#166](https://github.com/davidfowl/BedrockFramework/pull/166) 有缓存数据时才解析 | **需 rebase/选取单行后合并，不合并整个历史分支。**空缓存 guard 已移植，原分支带历史 merge commit。 | 已移植；aa89f0b。 |
-| [#160](https://github.com/davidfowl/BedrockFramework/pull/160) Protocol 层改进 | **修改后再考虑合并。**其 ProtocolWriter 大改和批量写 API 需独立评审；释放后写入抛异常已单独移植。 | 部分移植；92d059e。 |
+| [#160](https://github.com/davidfowl/BedrockFramework/pull/160) Protocol 层改进 | **不合并整段重写；个别改动需拆分。**约 250 行 ProtocolWriter 重写中，WriteManyAsync 的新 MessagesWritten 快路径固定只计 1；底层 pipe 完成判断依赖异常 Source 和精确英文 Message；并重组/替换原测试。释放后写入抛异常已独立移植。 | 部分移植；92d059e。未合并 PR。 |
 | [#159](https://github.com/davidfowl/BedrockFramework/pull/159) 运行时增删 Server listener | **不能直接合并。**除大范围 listener API 与 Stop/取消竞态外，StartRunningListenersAsync 和 RemoveSocketListener 在获取 semaphore 后、进入 try/finally 前检查 `_stopping`，异常会漏掉 Release；重复 endpoint 分支跳过新 listener 时也未 Unbind/Dispose。需修复锁释放、重复 endpoint 清理和每 listener shutdown 后再考虑。 | 未合并；已检查当前完整 diff。 |
 | [#158](https://github.com/davidfowl/BedrockFramework/pull/158) 更新 Nerdbank.GitVersioning | **无需合并。**PR 升到 3.5.119，而本地已是 3.6.146，目标问题已被更高版本覆盖。 | 无改动。 |
 | [#154](https://github.com/davidfowl/BedrockFramework/pull/154) URI relative 检查 | **修改后合并该修复即可。**PR 仅改 reader 一处；本地改为 RelativeOrAbsolute，比按首字符 / 判断覆盖面更完整。 | 已适配；4cf03f1。 |
