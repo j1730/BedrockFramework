@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Pipelines;
@@ -38,7 +38,7 @@ namespace Bedrock.Framework.Protocols
             {
                 if (_disposed)
                 {
-                    return;
+                    throw new ObjectDisposedException(nameof(ProtocolWriter));
                 }
 
                 writer.WriteMessage(protocolMessage, _writer);
@@ -69,7 +69,7 @@ namespace Bedrock.Framework.Protocols
             {
                 if (_disposed)
                 {
-                    return;
+                    throw new ObjectDisposedException(nameof(ProtocolWriter));
                 }
 
                 foreach(var protocolMessage in protocolMessages)
