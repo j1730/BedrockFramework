@@ -12,6 +12,7 @@
 | Issue | 处理状态 | 本地改动 | 提交 |
 | --- | --- | --- | --- |
 | [#58](https://github.com/davidfowl/BedrockFramework/issues/58) | **已处理** | SocketConnectionOptions 增加 NoDelay 与可选 ConnectTimeout，并提供 UseSockets 配置重载；默认设置保持原有行为。 | 4823b02 |
+| [#67](https://github.com/davidfowl/BedrockFramework/issues/67) | **部分处理** | HTTP/1 request/response start-line 改用 ReadOnlySequence 分隔符解析，避免 CRLF/字段跨 segment 时触发 EndPositionNotReached。未重放原 gist，缺少针对该场景的回归测试。 | 6656ece |
 | [#150](https://github.com/davidfowl/BedrockFramework/issues/150) | **部分处理** | SocketSender/Receiver 释放 SocketAsyncEventArgs；ServerConnection 在连接结束时释放 closing CTS，并容忍 Shutdown 与释放竞态。未采纳缺少资源泄漏证据的 SemaphoreSlim 风格建议。 | 6b669b1 |
 | [#147](https://github.com/davidfowl/BedrockFramework/issues/147) | **已处理** | Server 生命周期串行化；停止后重置 listener、timer 和 shutdown signal，支持同一 Server 实例再次启动。参考 PR #148，按当前实现重写。 | df2eeb0 |
 | [#173](https://github.com/davidfowl/BedrockFramework/issues/173) | **部分处理** | 示例长度前缀协议拒绝负长度及超过配置上限的长度；默认上限 1 MiB。没有实现任意坏流自动重同步。 | 0f37a9e |
@@ -70,7 +71,7 @@
 | [#79](https://github.com/davidfowl/BedrockFramework/issues/79) 客户端 ThrowLatchedException | 有 reproducer 链接的连接异常报告；维护者标注为 #19 重复项。 | 可重测，但原 gist 使用 2020 年 Bedrock 快照，当前 Socket/连接实现已演进；本轮未重放，不能判为现行缺陷。 |
 | [#77](https://github.com/davidfowl/BedrockFramework/issues/77) TechEmpower HTTP benchmark entry | benchmark 集成任务，不是库缺陷。 | HTTP 栈稳定后可加外部 benchmark 项目；目前未处理。 |
 | [#69](https://github.com/davidfowl/BedrockFramework/issues/69) SequenceReader parser overload | API/性能提案，不是功能缺陷。 | 可用兼容 overload/新接口实现；需维持现有 IMessageReader 实现兼容并证明性能收益，未实现。 |
-| [#67](https://github.com/davidfowl/BedrockFramework/issues/67) Http1 reader examined/consumed 异常 | 历史 parser 缺陷报告，评论还记录 Http1ResponseMessageReader 的 SequenceReader 越界异常。 | 当前实现已演进但没有重放 gist；可解决但现状未确认，需按当前代码复现后再改。 |
+| [#67](https://github.com/davidfowl/BedrockFramework/issues/67) Http1 reader examined/consumed 异常 | 历史 parser 缺陷报告；维护者在 Issue 中记录了 Http1ResponseMessageReader 的 SequenceReader.EndPositionNotReached 异常。 | 部分处理，提交 6656ece：request/response start-line 采用 ReadOnlySequence 输出重载，CRLF 跨 segment 时不再要求连续 span。ProtocolReader 当前 consumed/examined 初值和推进关系有效；未重放原 gist，也未新增专门回归用例，需后续补证。 |
 | [#62](https://github.com/davidfowl/BedrockFramework/issues/62) WebSocketProtocol API 设计 | 原始需求是实现并讨论 WebSocket message/stream API，不是单点 bug。 | PR #177 的原生 message/session API 已合入本地；此前 adapter 仍可用。上游 issue 未关闭。 |
 | [#61](https://github.com/davidfowl/BedrockFramework/issues/61) ConnectAsync 未观察到任务异常 | 历史客户端超时异常报告，旧栈来自 APM Socket.EndConnect。 | 当前已改为 await Socket.ConnectAsync 并传 cancellation token，旧异常路径不存在；判断为很可能已解决，尚未重放原场景。 |
 | [#60](https://github.com/davidfowl/BedrockFramework/issues/60) 启用 Nullable Reference Types | 质量/可维护性提案；当前 csproj 未启用 NRT。 | 可解决，但需逐项目处理 nullable warnings 和 API 注解；尚未处理。 |
@@ -122,9 +123,9 @@
 - Issue 清单：当前 46 个 open Issue 的标题和正文已从 GitHub API 获取并逐项分类；未逐一复核所有讨论串。仅有截图的 #167、依赖旧 gist/运行环境的 #67、#79 等，明确标为信息不足或未复现。
 - PR 清单：当前 18 个 open PR 均已获取 head/base 元数据和变更范围；对重点候选检查了实际 diff。#177 等大 PR 未逐行审完，不能视为完整代码审查或合并批准。
 - PR #177 在临时 worktree 合入当前 main 后实际构建成功，net8.0 与 net9.0 的测试各 429/429 通过；Autobahn 报告未独立重跑。
-- Issue #58/#147/#150 的改动后完整测试通过：net8.0 和 net9.0 均为 429/429；现有编译警告仍存在。
+- Issue #58/#67/#147/#150 的改动后完整测试通过：net8.0 和 net9.0 均为 429/429。#67 的目标跨 segment 场景未由现有套件专项覆盖；现有编译警告仍存在。
 - 原 main 基线测试各 219/219 通过。SDK 9.0.100 已可用；恢复包时使用临时 NuGet 配置绕过用户配置的 PackageSourceMapping，未改仓库 NuGet 配置。
 - 未在上游关闭、评论或推送任何改动。PR #177 是合并到本地分支；其他 PR 仅作参考或局部移植。
 ## 构建与验证记录
 
-PR #177 本地合并及 Issue #58/#147/#150 本地改动后的完整测试已通过；net8.0、net9.0 均为 429/429。编译仍有既存 warning；Autobahn 互操作结果未复跑。
+PR #177 本地合并及 Issue #58/#67/#147/#150 本地改动后的完整测试已通过；net8.0、net9.0 均为 429/429。#67 尚未重放专用 reproducer；编译仍有既存 warning；Autobahn 互操作结果未复跑。
