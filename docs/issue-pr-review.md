@@ -75,30 +75,52 @@ PR 的“已看”级别特指 diff/提交内容可读；只读到 PR 标题或�
 | PR | 标题 / 本地判断 | 证据 |
 | --- | --- | --- |
 | [#176](https://github.com/davidfowl/BedrockFramework/pull/176) | 抽出 transports 独立包；整项未合并，仅移植两项独立修复。页面显示 2026-10-19 已关闭，索引状态可能滞后。 | PR 页面已读；本地部分移植 |
-| [#166](https://github.com/davidfowl/BedrockFramework/pull/166) | 有缓冲数据时继续解析；提交说明为 buffer 仍有数据时解析，diff 页无法读取；需比较 `MessagePipeReader` 循环语义后再决定。 | 仅提交页可读 |
+| [#166](https://github.com/davidfowl/BedrockFramework/pull/166) | 有缓冲数据时才调用 parser；已移植单行空 buffer guard，避免空输入触发解析器。提交 `aa89f0b`。 | diff 已读；修复已移植，未合并整个 PR |
 | [#160](https://github.com/davidfowl/BedrockFramework/pull/160) | Protocol 层小改进；移植释放后写入应抛异常，其他优化/benchmark 未采纳。 | PR 页面已读；部分移植 |
 | [#159](https://github.com/davidfowl/BedrockFramework/pull/159) | 运行中的 Server 动态增删 listener；当前 builder 只在 Build 前收集 bindings，Server 无运行时增删 API。 | 标题 + 本地代码筛查 |
 | [#158](https://github.com/davidfowl/BedrockFramework/pull/158) | 更新 Nerdbank.GitVersioning 支持 arm64；构建依赖改动，未合并。 | 标题筛查 |
-| [#154](https://github.com/davidfowl/BedrockFramework/pull/154) | 将 URI 按 relative 处理前先验证；HTTP/1 request reader 使用 `UriKind.Relative`，writer 也有 URI TODO，需取得 diff 后做边界测试。 | 标题 + 本地代码筛查 |
+| [#154](https://github.com/davidfowl/BedrockFramework/pull/154) | 将 URI 按 relative 处理前先验证；已按 `UriKind.RelativeOrAbsolute` 修复 absolute-form 请求目标，未直接合并 PR。提交 `4cf03f1`。 | diff 已读；已适配修复 |
 | [#149](https://github.com/davidfowl/BedrockFramework/pull/149) | 添加 comparison type；缺 diff，无法评估 API/兼容性。 | 标题筛查 |
-| [#148](https://github.com/davidfowl/BedrockFramework/pull/148) | 修复 Server restart 的 `_timerAwaitable`；本地 Server 生命周期有一次性 timer，方向相关，应优先取 diff 并复现。 | 标题 + 本地代码筛查 |
+| [#148](https://github.com/davidfowl/BedrockFramework/pull/148) | 旧实现中仅重建 `TimerAwaitable`；当前是 readonly `PeriodicTimer`，且 `_shutdownTcs`、listener 列表也不能重置。其补丁不能修复当前 Server 重启，需按当前生命周期另行设计。 | diff 已读；不适用当前基线 |
 | [#143](https://github.com/davidfowl/BedrockFramework/pull/143) | Variable Size Length Fielded Protocol；需确认格式、边界检查和与 #132/#173 的关系。 | 标题筛查 |
-| [#142](https://github.com/davidfowl/BedrockFramework/pull/142) | 优化 LoggingStream；当前已有 LoggingStream，缺少 diff/benchmark 无法判定收益和正确性。 | 标题 + 本地代码筛查 |
+| [#142](https://github.com/davidfowl/BedrockFramework/pull/142) | 对 LoggingStream 使用 StringBuilder pool 并公开类型；`Log` 未用 `try/finally` 归还对象，且公开 API/新增依赖不必要，暂不采纳。 | diff 已读；不合并 |
 | [#141](https://github.com/davidfowl/BedrockFramework/pull/141) | 客户端 app UX；示例/UI 改动，需 diff 才能判断是否仍适用。 | 标题筛查 |
 | [#140](https://github.com/davidfowl/BedrockFramework/pull/140) | Add cancel and complete；需区分 PipeReader cancellation 与连接生命周期的完成语义。 | 标题筛查 |
 | [#136](https://github.com/davidfowl/BedrockFramework/pull/136) | UDP client；与 #83 的 stream/datagram 抽象不匹配风险相同，不应直接并入现有 `ConnectionContext` 语义。 | 标题筛查；关联 issue 讨论已读 |
 | [#130](https://github.com/davidfowl/BedrockFramework/pull/130) | 自定义 protocol 更新；与 #127 断开连接用法相关，缺 diff 无法确认具体修改。 | 标题筛查 |
 | [#128](https://github.com/davidfowl/BedrockFramework/pull/128) | 修复 connection messages；可能关联 #79 客户端完成/异常路径，需 diff 和测试。 | 标题筛查 |
 | [#126](https://github.com/davidfowl/BedrockFramework/pull/126) | Dispose LoggerFactory；当前服务从 provider 获取 ILoggerFactory，所有权/释放责任需检查注册生命周期及 diff。 | 标题 + 本地代码筛查 |
-| [#102](https://github.com/davidfowl/BedrockFramework/pull/102) | 清理 memcached protocol；Experimental 已有 Memcached 实现，是否仍需清理取决于 diff。 | 标题 + 本地代码筛查 |
+| [#102](https://github.com/davidfowl/BedrockFramework/pull/102) | 将 Semaphore 获取放入命令执行路径，避免构建请求抛异常后锁永久占用；已移植锁生命周期修复，未合并其余清理。提交 `79ccc61`。 | diff 已读；修复已移植 |
 | [#73](https://github.com/davidfowl/BedrockFramework/pull/73) | WIP WebSocket protocol 初始实现；当前 Experimental 已有 WebSocket protocol 与 frame 实现，需 diff 对照差异。 | 标题 + 本地代码筛查 |
+
+## 已读取 PR diff 后的处理建议
+
+| PR | 判断 | 依据 |
+| --- | --- | --- |
+| #102 | **可参考，已移植关键修复** | 锁获取从参数编码之前移到统一执行入口，确保编码/构造请求失败不遗留 semaphore。 |
+| #154 | **可参考，已按更完整规则修复** | 原 PR 只用首字节 `/` 区分相对与绝对 URI；本地用 `RelativeOrAbsolute` 接受两种 request-target。 |
+| #166 | **可参考，已移植单行修复** | parser 仅在缓存 buffer 非空时调用。 |
+| #148 | **不直接合并** | 补丁针对旧 `TimerAwaitable`；当前实现为 `PeriodicTimer`，重启还受一次性 shutdown TCS 和 listener 生命周期影响。Issue #147 仍需针对现实现另行修复。 |
+| #159 | **不直接合并** | 约 276 行改动、引入 endpoint 去重与运行时 listener API；新增和停止 listener 的锁/取消/关闭语义需重新设计，且代码基线落后。可参考其 API 需求及测试场景。 |
+| #143 | **暂不合并** | 新 framing parser 对 peer 提供的 payload length 缺少非负、最大长度及溢出校验；只含基本读写测试，需先补协议约束和防御性解析。 |
+| #142 | **不合并** | StringBuilder 归还未受 `finally` 保护，且把内部 LoggingStream 改成 public 并新增对象池依赖，性能收益也未由可比基准证明。 |
+| #136 | **不合并** | UDP server/client 示例绕过 stream connection 抽象，不构成与现有 API 一致的 datagram transport；和 #83 的抽象边界问题相同。 |
+| #126 | **不合并** | 示例级 Dispose 改动不足以证明框架可 Dispose 从 DI provider 获取的 logger factory；通常所有权属于容器。 |
+| #149 | **不直接合并** | 对 Host 字符串指定 Ordinal 比较没有带来行为改变（string 默认相等已是 ordinal），并夹带编辑器配置及 solution 改动。 |
+| #158 | **无需采纳该版本** | PR 只把 Nerdbank.GitVersioning 升至 3.5.119；本地已是 3.6.146。 |
+| #160 | **部分移植** | 采用释放后写入抛异常行为；其余大规模 ProtocolWriter 重写与 benchmark/tests 未直接合并。 |
+| #176 | **部分移植，不合并拆包** | 移植 endpoint equality 和 socket cancellation；完整拆分会移动大量文件、改变包/API 边界。 |
+| #73 | **不合并** | 初始 WebSocket protocol 代码体量大且当前已有不同实现；必须做协议一致性、控制帧、关闭握手和互操作测试。 |
+| #130、#128、#141 | **仅可参考示例** | 修改集中在客户端示例菜单、连接日志、取消/断开流程；与核心功能修复关系有限，部分示例生命周期写法需清理后才能采用。 |
+
+其余 PR（#140 等）已拉取提交引用并看过变更范围；因改动依赖具体调用约定、缺少足够测试或与当前 API 不相符，当前不建议直接合并。#141/#130/#128 的建议仅针对示例，不代表逐项验证运行行为。
 
 ## 审查覆盖范围与待补证
 
 - 清单覆盖：46/46 issues、18/18 PRs 均有编号和初步分类；其中部分历史 issue 及 PR diff 在本次环境不可读。
-- 深度覆盖：上述表格明确标注正文/讨论可读、PR 页面/提交可读或仅标题筛查。**因此本轮完成了全量清单盘点，但尚不能声称 64 项都完成正文与代码 diff 的逐项审查。**要完成后者，需要 GitHub 页面/API 对历史讨论及 PR diff 可访问后复核标题筛查条目。
+- 深度覆盖：18 个 PR 的提交引用现已拉取并对变更范围完成筛查；少数 PR 仍未逐文件逐行审阅。Issue 表中的“标题筛查”项仍需读取正文/讨论后，才能确认用户场景和关闭条件。
 - 对可见的当前代码进行了静态对照；没有为每项运行复现或测试，不把静态判断表述成验证结论。
-- 本次未在上游关闭、评论或合并任何条目；所谓“合并/已处理”仅指本地实现或移植，绝非向上游仓库操作。
+- 本次未在上游关闭、评论或合并任何条目。本地没有直接合并上游 PR；相关修复作为独立本地提交，并在提交信息注明参考 PR。
 
 ## 构建与验证记录
 
