@@ -14,9 +14,11 @@ public class Server
     private readonly ServerBuilder _builder;
     private readonly ILogger<Server> _logger;
     private readonly List<RunningListener> _listeners = [];
-    private readonly TaskCompletionSource<object> _shutdownTcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly PeriodicTimer _timer;
+    private readonly SemaphoreSlim _lifecycleLock = new(1, 1);
+    private TaskCompletionSource<object> _shutdownTcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private PeriodicTimer _timer;
     private Task _timerTask = Task.CompletedTask;
+    private bool _started;
 
     internal Server(ServerBuilder builder)
     {
@@ -38,33 +40,51 @@ public class Server
 
     public async Task StartAsync(CancellationToken cancellationToken = default)
     {
+        await _lifecycleLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+
         try
         {
-            foreach (var binding in _builder.Bindings)
+            if (_started || _listeners.Count > 0)
             {
-                await foreach (var listener in binding.BindAsync(cancellationToken).ConfigureAwait(false))
+                throw new InvalidOperationException("The server is already started.");
+            }
+
+            try
+            {
+                _shutdownTcs = new TaskCompletionSource<object>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+                foreach (var binding in _builder.Bindings)
                 {
-                    var runningListener = new RunningListener(this, binding, listener);
-                    _listeners.Add(runningListener);
-                    runningListener.Start();
+                    await foreach (var listener in binding.BindAsync(cancellationToken).ConfigureAwait(false))
+                    {
+                        var runningListener = new RunningListener(this, binding, listener);
+                        _listeners.Add(runningListener);
+                        runningListener.Start();
+                    }
                 }
+
+                _timer = new PeriodicTimer(_builder.HeartBeatInterval);
+                _timerTask = StartTimerAsync(_timer);
+                _started = true;
+            }
+            catch
+            {
+                await StopCoreAsync(CancellationToken.None).ConfigureAwait(false);
+
+                throw;
             }
         }
-        catch
+        finally
         {
-            await StopAsync().ConfigureAwait(false);
-
-            throw;
+            _lifecycleLock.Release();
         }
-
-        _timerTask = StartTimerAsync();
     }
 
-    private async Task StartTimerAsync()
+    private async Task StartTimerAsync(PeriodicTimer timer)
     {
-        using (_timer)
+        using (timer)
         {
-            while (await _timer.WaitForNextTickAsync())
+            while (await timer.WaitForNextTickAsync())
             {
                 foreach (var listener in _listeners)
                 {
@@ -76,6 +96,25 @@ public class Server
 
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
+        await _lifecycleLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            await StopCoreAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _lifecycleLock.Release();
+        }
+    }
+
+    private async Task StopCoreAsync(CancellationToken cancellationToken)
+    {
+        if (_listeners.Count == 0 && _timer == null)
+        {
+            return;
+        }
+
         var tasks = new Task[_listeners.Count];
 
         for (int i = 0; i < _listeners.Count; i++)
@@ -110,7 +149,12 @@ public class Server
             _timer.Dispose();
 
             await _timerTask.ConfigureAwait(false);
+            _timer = null;
         }
+
+        _listeners.Clear();
+        _timerTask = Task.CompletedTask;
+        _started = false;
     }
 
     private class RunningListener(Server server, ServerBinding binding, IConnectionListener listener)
