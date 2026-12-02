@@ -40,6 +40,8 @@ namespace Bedrock.Framework.Experimental.Protocols.Memcached
 
         private async Task<byte[]> CommandWithResult(MemcachedRequest request)
         {
+            await _semaphore.WaitAsync();
+
             try
             {
                 var result = await ExecuteCommand(request);
@@ -60,6 +62,8 @@ namespace Bedrock.Framework.Experimental.Protocols.Memcached
 
         private async Task CommandWithNoResult(MemcachedRequest request)
         {
+            await _semaphore.WaitAsync();
+
             try
             {
                 var result = await ExecuteCommand(request);
@@ -76,8 +80,6 @@ namespace Bedrock.Framework.Experimental.Protocols.Memcached
        
         public async Task<byte[]> Get(string key)
         {
-            await _semaphore.WaitAsync();
-            
             var keyBytes = Encoding.UTF8.GetBytes(key);
             var request = new MemcachedRequest(Enums.Opcode.Get, keyBytes, NextOpaque);
 
@@ -86,8 +88,6 @@ namespace Bedrock.Framework.Experimental.Protocols.Memcached
 
         public async Task Delete(string key)
         {
-            await _semaphore.WaitAsync();
-           
             var keyBytes = Encoding.UTF8.GetBytes(key);
             var request = new MemcachedRequest(Enums.Opcode.Delete, keyBytes, NextOpaque);
 
@@ -96,8 +96,6 @@ namespace Bedrock.Framework.Experimental.Protocols.Memcached
 
         public async Task Set(string key, byte[] value, TimeSpan? expireIn)
         {
-            await _semaphore.WaitAsync();
-
             var keyBytes = Encoding.UTF8.GetBytes(key);            
             var request = new MemcachedRequest(Enums.Opcode.Set, keyBytes, NextOpaque, value, TypeCode.Object, expireIn);
 
@@ -106,8 +104,6 @@ namespace Bedrock.Framework.Experimental.Protocols.Memcached
 
         public async Task Add(string key, byte[] value, TimeSpan? expireIn)
         {
-            await _semaphore.WaitAsync();
-
             var keyBytes = Encoding.UTF8.GetBytes(key);
             var request = new MemcachedRequest(Enums.Opcode.Add, keyBytes, NextOpaque, value, TypeCode.Object, expireIn);
 
@@ -116,8 +112,6 @@ namespace Bedrock.Framework.Experimental.Protocols.Memcached
 
         public async Task Replace(string key, byte[] value, TimeSpan? expireIn)
         {
-            await _semaphore.WaitAsync();
-
             var keyBytes = Encoding.UTF8.GetBytes(key);
             var request = new MemcachedRequest(Enums.Opcode.Replace, keyBytes, NextOpaque, value, TypeCode.Object, expireIn);
 
