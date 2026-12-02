@@ -108,7 +108,7 @@
 | [#143](https://github.com/davidfowl/BedrockFramework/pull/143) Variable Size Length Fielded Protocol | **核心协议可采用；已修改后移植。**加入最大 payload 配置、负数/超限拒绝、long 帧长计算、writer 长度一致性校验及分段/异常长度测试。未照搬示例和 benchmark 项目。 | 核心已移植到本地提交 af0e6ab；原 PR 未合并，关联 Issue #132。 |
 | [#142](https://github.com/davidfowl/BedrockFramework/pull/142) LoggingStream 优化 | **修改后再考虑合并，当前不采纳。**对象池必须 finally 归还；公开内部类型、引入依赖和性能收益均需论证。 | 未合并。 |
 | [#141](https://github.com/davidfowl/BedrockFramework/pull/141) 客户端示例菜单 UX | **可移植；已适配。**选择样例后重新显示菜单并纠正文案；输出重定向时不清屏。 | 已适配并构建通过；b4f6cb1。未合并原 PR。 |
-| [#140](https://github.com/davidfowl/BedrockFramework/pull/140) Protocol cancel/complete API | **修改后再考虑合并。**需统一 CompleteAsync 与 DisposeAsync 是否完成底层 Pipe、重复调用/并发写入和取消状态语义。 | 未合并；需要 API 语义及测试。 |
+| [#140](https://github.com/davidfowl/BedrockFramework/pull/140) Protocol cancel/complete API | **修改后再考虑合并。**CancelPendingRead 在 PipeReader 尚未返回 canceled ReadResult 前就设置包装器 `_isCanceled`，可能污染结果；CompleteAsync 未标记 wrapper/底层完成，重复调用会重复 Complete。Writer Complete 没有串行化到其写锁内、也未记录完成状态；PR 未附测试。需先确定 Dispose 是否拥有底层 Pipe、complete/cancel 并发和幂等语义。 | 未合并；已检查完整代码差异，等待语义设计和测试。 |
 | [#136](https://github.com/davidfowl/BedrockFramework/pull/136) UDP client sample | **不合并为现有 transport。**它添加独立 UDP 示例，不提供完整 datagram connection abstraction，不能解决 #83 的抽象需求。 | 未合并。 |
 | [#130](https://github.com/davidfowl/BedrockFramework/pull/130) 自定义协议断开示例 | **样例可适配；已移植断开示例。**`c` 调用 Abort，EOF 正常结束，reader/writer await using 释放；未照搬 PR 增加的 CompleteAsync/Cancel API，其状态和重复调用语义仍需单独审查。 | 部分适配到本地提交 2711f77；原 PR 未合并，关联 #127。 |
 | [#128](https://github.com/davidfowl/BedrockFramework/pull/128) 修正连接端点日志 | **可直接合并其语义，需适配当前样例文件。**四处把客户端本地端点改为服务器 RemoteEndPoint。 | 已适配；d213741。 |
