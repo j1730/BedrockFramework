@@ -100,9 +100,10 @@ namespace Bedrock.Framework.Protocols
             else
             {
                 var headerReader = new SequenceReader<byte>(headerLine);
-                headerReader.TryReadTo(out headerName, (byte)':');
-                var remaining = headerReader.Sequence.Slice(headerReader.Position);
-                headerValue = remaining.IsSingleSegment ? remaining.FirstSpan : remaining.ToArray();
+                headerReader.TryReadTo(out ReadOnlySequence<byte> nameSequence, (byte)':');
+                var valueSequence = headerReader.Sequence.Slice(headerReader.Position);
+                headerName = nameSequence.ToArray();
+                headerValue = valueSequence.ToArray();
             }
         }
 
