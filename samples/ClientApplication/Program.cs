@@ -164,7 +164,7 @@ static async Task EchoServer(IServiceProvider serviceProvider)
                             .Build();
 
     var connection = await client.ConnectAsync(new IPEndPoint(IPAddress.Loopback, 5000));
-    Console.WriteLine($"Connected to {connection.LocalEndPoint}");
+    Console.WriteLine($"Connected to {connection.RemoteEndPoint}");
 
     Console.WriteLine("Echo server running, type into the console");
     var reads = Console.OpenStandardInput().CopyToAsync(connection.Transport.Output);
@@ -269,7 +269,7 @@ static async Task EchoServerWithTls(ServiceProvider serviceProvider)
                             .Build();
 
     var connection = await client.ConnectAsync(new IPEndPoint(IPAddress.Loopback, 5004));
-    Console.WriteLine($"Connected to {connection.LocalEndPoint}");
+    Console.WriteLine($"Connected to {connection.RemoteEndPoint}");
 
     Console.WriteLine("Echo server running, type into the console");
     var reads = Console.OpenStandardInput().CopyToAsync(connection.Transport.Output);
@@ -299,7 +299,7 @@ static async Task InMemoryEchoTransport(IServiceProvider serviceProvider)
     Console.WriteLine("Started Server");
 
     var connection = await client.ConnectAsync(endpoint: null);
-    Console.WriteLine($"Connected to {connection.LocalEndPoint}");
+    Console.WriteLine($"Connected to {connection.RemoteEndPoint}");
 
     Console.WriteLine("Echo server running, type into the console");
     var reads = Console.OpenStandardInput().CopyToAsync(connection.Transport.Output);
@@ -325,7 +325,7 @@ static async Task CustomProtocol()
                             .Build();
 
     await using var connection = await client.ConnectAsync(new IPEndPoint(IPAddress.Loopback, 5005));
-    Console.WriteLine($"Connected to {connection.LocalEndPoint}");
+    Console.WriteLine($"Connected to {connection.RemoteEndPoint}");
 
     var protocol = new LengthPrefixedProtocol();
     var reader = connection.CreateReader();
